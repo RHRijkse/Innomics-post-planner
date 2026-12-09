@@ -11,11 +11,11 @@ const server = http.createServer((req,res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
   if (pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
   let file = pathname === '/' ? 'index.html' : pathname.slice(1);
-  if (!['index.html','media-storage.js'].includes(file)) { res.writeHead(404); res.end(); return; }
+  if (!['index.html','media-storage.js','planning.js','planning.css'].includes(file)) { res.writeHead(404); res.end(); return; }
   let content = fs.readFileSync(path.join(root,file),'utf8');
   if (file === 'index.html') content = content.replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>',
     '<script>'+fs.readFileSync(path.join(__dirname,'mock-supabase.js'),'utf8')+'</script>');
-  res.setHeader('Content-Type', file.endsWith('.js') ? 'text/javascript' : 'text/html');
+  res.setHeader('Content-Type', file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html');
   res.end(content);
 });
 const delay = ms => new Promise(r=>setTimeout(r,ms));
@@ -131,45 +131,65 @@ async function main() {
     const r=await evaluate(`(async()=>{mock.failSign=true;const ref=await PlannerMedia.upload(testFile);const before=PlannerMedia.source(ref);mock.failSign=false;await PlannerMedia.resolveAll([ref]);return [!!ref.storagePath,before,PlannerMedia.source(ref)];})()`);
     assert.equal(r[0],true);assert.equal(r[1],'');assert(r[2].startsWith('blob:'));
   });
-  await test('planning board shows briefing, saves it and moves cards between columns',async()=>{
+  await test('planning mindmap creates a project from a template and syncs it as its own row',async()=>{
     const r=await evaluate(`(async()=>{
+      window.confirm=()=>true;
       setAppPage('board');
-      openEditor({date:toDateInput(new Date()),status:'draft'});
-      document.getElementById('postTitle').value='Klantcase zorg';
-      briefGoal.value='Leads';briefOwner.value='Sanne de Vries';briefMessage.value='Automatisering scheelt uren';
-      briefDeadline.value=toDateInput(addDays(new Date(),-1));
-      addEditorNeed('Foto van het team');addEditorNeed('Akkoord klant');
-      await savePost();
-      const post=posts.find(p=>p.title==='Klantcase zorg');
-      const card=()=>boardRoot.querySelector('[data-board-post-id="'+post.id+'"]');
-      const column=()=>card().closest('[data-drop-status]').dataset.dropStatus;
-      const before={column:column(),text:card().textContent,overdue:!!card().querySelector('.deadline.overdue')};
-      const remote=mock.rows.find(row=>row.id===post.id).briefing;
-      const box=card().querySelector('[data-board-need]');box.checked=true;box.dispatchEvent(new Event('change',{bubbles:true}));
-      await new Promise(r=>setTimeout(r,50));
-      moveBoardPost(post.id,'ready');await new Promise(r=>setTimeout(r,50));
-      boardOwnerFilter.value='Sanne de Vries';renderBoard();
-      const filtered=boardRoot.querySelectorAll('[data-board-post-id]').length;
-      boardOwnerFilter.value='';renderBoard();
-      return {before,remote,afterColumn:column(),afterStatus:mock.rows.find(row=>row.id===post.id).status,
-        doneRemote:mock.rows.find(row=>row.id===post.id).briefing.needs.filter(n=>n.done).length,filtered,summary:boardSummary.textContent};
-    })()`);
-    assert.equal(r.before.column,'draft');assert(r.before.text.includes('Leads'));assert(r.before.text.includes('Sanne de Vries'));
-    assert(r.before.text.includes('0/2 klaar'));assert(r.before.overdue);
-    assert.equal(r.remote.owner,'Sanne de Vries');assert.equal(r.remote.needs.length,2);
-    assert.equal(r.doneRemote,1);assert.equal(r.afterColumn,'ready');assert.equal(r.afterStatus,'ready');assert.equal(r.filtered,1);
-  });
-  await test('without a briefing column posts still save and keep the briefing locally',async()=>{
-    const r=await evaluate(`(async()=>{
-      mock.noBriefingColumn=true;briefingColumnMissing=false;
-      const post={...posts[0],id:crypto.randomUUID(),title:'Zonder kolom',briefing:normalizeBriefing({owner:'Tom'})};
-      const ok=await upsertRemotePost(post);posts.push(post);savePosts(true);
+      const template=Planning.templates.find(t=>t.id==='event');
+      const project=Planning.createProject({name:'Innovatiedag',template,color:'#16a34a',icon:'🎤',open:false});
+      await Planning.flushPending();
+      const row=mock.rows.find(r=>r.id===project.id);
+      const node=document.querySelector('[data-node="'+project.id+'"]');
+      const leaves=document.querySelectorAll('.pl-leaf[data-open="'+project.id+'"]').length;
+      const postCountBefore=posts.length;
       await loadRemotePosts();
-      const local=posts.find(p=>p.id===post.id);mock.noBriefingColumn=false;
-      return {ok,flag:briefingColumnMissing,remoteHas:'briefing' in mock.rows.find(row=>row.id===post.id),owner:local.briefing.owner};
+      return {rowType:row.type,kind:row.attachment.kind,tasks:row.attachment.tasks.length,node:!!node,leaves,
+        notAPost:!posts.some(p=>p.id===project.id),postsSame:posts.length===postCountBefore,calendarHasIt:document.getElementById('calendarRoot').textContent.includes('Innovatiedag')};
     })()`);
-    assert.equal(r.ok,true);assert.equal(r.flag,true);assert.equal(r.remoteHas,false);assert.equal(r.owner,'Tom');
-    await evaluate(`briefingColumnMissing=false;setAppPage('planner');`);
+    assert.equal(r.rowType,'__planning_project__');assert.equal(r.kind,'planning_project');assert.equal(r.tasks,5);
+    assert(r.node);assert.equal(r.leaves,3);assert(r.notAPost);assert(r.postsSame);assert.equal(r.calendarHasIt,false);
+  });
+  await test('project workspace edits tasks, milestones and post ideas and plans an idea as a post',async()=>{
+    const r=await evaluate(`(async()=>{
+      const project=Planning.projects.find(p=>p.name==='Innovatiedag');
+      Planning.openProject(project.id);
+      const root=document.getElementById('planningRoot');
+      const why=root.querySelector('[data-field="why"]');why.value='Partners laten zien wat we samen bouwen';why.dispatchEvent(new Event('input',{bubbles:true}));
+      root.querySelector('[data-move-task]').click();
+      root.querySelector('[data-lane="doing"] [data-move-task][data-dir="1"]').click();
+      root.querySelector('[data-add-note]').click();
+      const note=root.querySelector('.pl-note textarea');note.value='Terugblik met foto van de zaal';note.dispatchEvent(new Event('input',{bubbles:true}));
+      const form=root.querySelector('form[data-add="milestones"]');form.querySelector('input').value='Save the date';form.querySelector('input[type=date]').value=toDateInput(addDays(new Date(),5));
+      form.requestSubmit();
+      root.querySelector('[data-plan-note]').click();
+      const drawerOpen=document.getElementById('drawer').classList.contains('open');
+      const title=document.getElementById('postTitle').value;
+      await savePost();
+      await Planning.flushPending();
+      const row=mock.rows.find(r=>r.id===project.id).attachment;
+      const linked=row.postIds.map(id=>posts.find(p=>p.id===id)).filter(Boolean);
+      return {why:row.why,states:row.tasks.map(t=>t.state),notes:row.notes.map(n=>n.text),milestones:row.milestones.length,
+        drawerOpen,title,linkedTitle:linked[0]&&linked[0].title,linkedList:root.querySelector('[data-linked-posts]').textContent.includes('Terugblik'),
+        hash:location.hash};
+    })()`);
+    assert.equal(r.why,'Partners laten zien wat we samen bouwen');
+    assert(r.states.includes('done'));assert.deepEqual(r.notes,['Terugblik met foto van de zaal']);assert.equal(r.milestones,4);
+    assert(r.drawerOpen);assert.equal(r.title,'Terugblik met foto van de zaal');assert.equal(r.linkedTitle,'Terugblik met foto van de zaal');
+    assert(r.linkedList);assert(r.hash.startsWith('#project='));
+  });
+  await test('a project deleted elsewhere disappears and a deleted project is removed online',async()=>{
+    const r=await evaluate(`(async()=>{
+      const extra=Planning.createProject({name:'Tijdelijk',open:false});await Planning.flushPending();
+      mock.rows=mock.rows.filter(r=>r.id!==extra.id);await loadRemotePosts();
+      const goneLocally=!Planning.projects.some(p=>p.id===extra.id);
+      const project=Planning.projects.find(p=>p.name==='Innovatiedag');
+      Planning.openProject(project.id);
+      document.querySelector('[data-delete-project]').click();
+      await new Promise(r=>setTimeout(r,50));
+      return {goneLocally,remoteGone:!mock.rows.some(r=>r.id===project.id),open:!!document.querySelector('.pl-workspace'),left:Planning.projects.length};
+    })()`);
+    assert(r.goneLocally);assert(r.remoteGone);assert.equal(r.open,false);assert.equal(r.left,0);
+    await evaluate(`setAppPage('planner');`);
   });
   await test('migration detects changes made before its database snapshot',async()=>{
     const r=await evaluate(`(async()=>{setAppPage('planner');const p={...posts[0],id:crypto.randomUUID(),attachment:legacyAttachment};posts.push(p);const row=postToRow(p);row.attachment={...legacyAttachment,name:'Elders gewijzigd.png'};mock.rows.push(row);await migrateStoredMedia();return [!!p.attachment.dataUrl,mock.rows.at(-1).attachment.name];})()`);

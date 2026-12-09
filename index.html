@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LinkedIn Post Planner</title>
+  <link rel="stylesheet" href="planning.css">
   <style>
     :root {
       --ink: #17212b;
@@ -242,414 +243,7 @@
 
 
     .page-view.active.board-page {
-      display: grid;
-    }
-
-    .board-page {
-      grid-template-rows: auto auto 1fr;
-      min-height: 0;
-    }
-
-    .board-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 18px 20px 8px;
-    }
-
-    .board-head h2 {
-      margin: 0;
-      font-size: 22px;
-    }
-
-    .board-filters {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .board-filters input[type="search"] {
-      width: 240px;
-    }
-
-    .board-filters input[type="search"],
-    .board-filters select {
-      min-height: 36px;
-      padding: 6px 9px;
-      font-size: 13px;
-    }
-
-    .board-filters select {
-      width: auto;
-    }
-
-    .board-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin: 0;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .board-toggle input {
-      width: auto;
-      min-height: 0;
-    }
-
-    .board-summary {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 0 20px 12px;
-    }
-
-    .summary-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 99px;
-      background: white;
-      border: 1px solid var(--line);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .summary-pill strong { color: var(--ink); }
-    .summary-pill.warn { border-color: #f1c7c2; background: #fff5f4; color: var(--red); }
-    .summary-pill.warn strong { color: var(--red); }
-
-    .board-columns {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(250px, 1fr));
-      gap: 14px;
-      padding: 0 20px 20px;
-      min-height: 0;
-      overflow: auto;
-      align-items: start;
-    }
-
-    .board-column {
-      background: #e4ebf1;
-      border-radius: 8px;
-      padding: 10px;
-      display: grid;
-      gap: 10px;
-      align-content: start;
-      min-height: 200px;
-      border: 2px solid transparent;
-    }
-
-    .board-column.drop-target {
-      border-color: var(--brand);
-      background: #dce8f4;
-    }
-
-    .board-column-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 2px 2px 0;
-    }
-
-    .board-column-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 14px;
-    }
-
-    .board-column-count {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      background: white;
-      border-radius: 99px;
-      padding: 1px 8px;
-    }
-
-    .board-column-hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: -6px;
-      padding: 0 2px;
-    }
-
-    .board-add {
-      min-height: 32px;
-      border-style: dashed;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 13px;
-    }
-
-    .board-empty {
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-      padding: 14px 6px;
-    }
-
-    .board-card {
-      background: white;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px 11px;
-      display: grid;
-      gap: 8px;
-      cursor: grab;
-      box-shadow: 0 4px 12px rgba(17, 35, 52, .05);
-    }
-
-    .board-card:hover { border-color: #9db7cf; }
-    .board-card.dragging { opacity: .45; cursor: grabbing; }
-    .board-card.idea { box-shadow: inset 4px 0 0 #6772e5, 0 4px 12px rgba(17, 35, 52, .05); }
-    .board-card.draft { box-shadow: inset 4px 0 0 var(--yellow), 0 4px 12px rgba(17, 35, 52, .05); }
-    .board-card.ready { box-shadow: inset 4px 0 0 var(--green), 0 4px 12px rgba(17, 35, 52, .05); }
-    .board-card.posted { box-shadow: inset 4px 0 0 #59636e, 0 4px 12px rgba(17, 35, 52, .05); }
-
-    .board-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .goal-badge {
-      display: inline-block;
-      max-width: 70%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      padding: 2px 8px;
-      border-radius: 99px;
-      font-size: 11px;
-      font-weight: 800;
-      background: #e8f1fb;
-      color: var(--brand-dark);
-    }
-
-    .goal-badge.missing {
-      background: var(--soft);
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .board-date {
-      font-size: 12px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .board-card h3 {
-      margin: 0;
-      font-size: 14px;
-      line-height: 1.3;
-      overflow-wrap: anywhere;
-    }
-
-    .board-message {
-      margin: 0;
-      font-size: 12px;
-      color: #27323d;
-      line-height: 1.4;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .board-message.from-text { color: var(--muted); font-style: italic; }
-
-    .board-progress {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .board-progress-bar {
-      height: 6px;
-      border-radius: 99px;
-      background: var(--soft);
-      overflow: hidden;
-    }
-
-    .board-progress-bar span {
       display: block;
-      height: 100%;
-      background: var(--green);
-      border-radius: 99px;
-    }
-
-    .board-needs {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      gap: 4px;
-    }
-
-    .board-needs label {
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
-      margin: 0;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--ink);
-      cursor: pointer;
-    }
-
-    .board-needs input {
-      width: auto;
-      min-height: 0;
-      margin: 2px 0 0;
-    }
-
-    .board-needs .done span { text-decoration: line-through; color: var(--muted); }
-    .board-needs-more { font-size: 11px; color: var(--muted); }
-
-    .board-card-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-      border-top: 1px solid var(--soft);
-      padding-top: 8px;
-    }
-
-    .owner {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-
-    .owner-avatar {
-      width: 24px;
-      height: 24px;
-      flex: 0 0 auto;
-      border-radius: 99px;
-      display: grid;
-      place-items: center;
-      font-size: 10px;
-      font-weight: 800;
-      color: white;
-      background: #59636e;
-    }
-
-    .owner.missing .owner-avatar { background: #c4ced8; }
-
-    .deadline { white-space: nowrap; font-weight: 700; }
-    .deadline.soon { color: var(--yellow); }
-    .deadline.overdue { color: var(--red); }
-
-    .briefing-strip {
-      border-top: 1px solid var(--line);
-      padding: 14px 20px 18px;
-      background: #f8fafc;
-    }
-
-    .briefing-strip h3 {
-      margin: 0 0 10px;
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: .04em;
-      color: var(--muted);
-    }
-
-    .briefing-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(130px, 1fr));
-      gap: 10px;
-    }
-
-    .briefing-grid .field { margin-bottom: 0; }
-    .briefing-grid label { font-size: 11px; }
-
-    .briefing-grid input,
-    .briefing-grid textarea {
-      min-height: 36px;
-      padding: 7px 8px;
-      font-size: 13px;
-    }
-
-    .briefing-grid textarea { min-height: 64px; }
-    .briefing-wide { grid-column: 1 / -1; }
-
-    .needs-editor {
-      list-style: none;
-      margin: 0 0 6px;
-      padding: 0;
-      display: grid;
-      gap: 4px;
-    }
-
-    .needs-editor li {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: white;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      padding: 4px 4px 4px 8px;
-      font-size: 13px;
-    }
-
-    .needs-editor li.done span { text-decoration: line-through; color: var(--muted); }
-    .needs-editor input[type="checkbox"] { width: auto; min-height: 0; margin: 0; }
-    .needs-editor span { flex: 1; overflow-wrap: anywhere; }
-
-    .needs-editor button {
-      min-height: 26px;
-      width: 26px;
-      padding: 0;
-      border: 0;
-      color: var(--muted);
-      background: transparent;
-    }
-
-    .needs-add {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-    }
-
-    .needs-add button { min-height: 36px; }
-
-    .needs-suggestions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .needs-suggestions button {
-      min-height: 26px;
-      padding: 0 9px;
-      border-radius: 99px;
-      font-size: 12px;
-      color: var(--muted);
-      background: white;
     }
 
     .sidebar {
@@ -1410,19 +1004,6 @@
 
 
 
-      .board-columns {
-        grid-template-columns: repeat(4, minmax(240px, 82vw));
-        overflow-x: auto;
-      }
-
-      .board-filters input[type="search"] {
-        width: 100%;
-      }
-
-      .briefing-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-
       .stats {
         margin-top: 0;
       }
@@ -1562,20 +1143,7 @@
     </div>
 
     <section class="board-page page-view" id="boardPage" aria-label="Planning">
-      <div class="board-head">
-        <div class="month-title">
-          <h2>Planning</h2>
-          <span class="subtle">Waar werken we aan, wat is er nodig en waarom</span>
-        </div>
-        <div class="board-filters">
-          <input id="boardSearch" type="search" placeholder="Zoek op titel, doel of eigenaar" aria-label="Zoek in de planning">
-          <select id="boardOwnerFilter" aria-label="Filter op eigenaar"></select>
-          <select id="boardGoalFilter" aria-label="Filter op doel"></select>
-          <label class="board-toggle"><input type="checkbox" id="boardShowAllPosted"> Alle geplaatste tonen</label>
-        </div>
-      </div>
-      <div class="board-summary" id="boardSummary" aria-live="polite"></div>
-      <div class="board-columns" id="boardRoot"></div>
+      <div class="planning-root" id="planningRoot"></div>
     </section>
   </div>
 
@@ -1644,42 +1212,6 @@
             <textarea id="postNotes" placeholder="Voeg hier feedback, aandachtspunten of informatie voor de post toe. Dit wordt niet in de post zelf getoond." spellcheck="true" lang="nl"></textarea>
           </div>
         </div>
-        <section class="briefing-strip" aria-label="Briefing">
-          <h3>Briefing voor het team</h3>
-          <div class="briefing-grid">
-            <div class="field">
-              <label for="briefGoal">Doel</label>
-              <input id="briefGoal" list="briefGoalOptions" placeholder="Bijv. Zichtbaarheid" autocomplete="off">
-            </div>
-            <div class="field">
-              <label for="briefOwner">Eigenaar</label>
-              <input id="briefOwner" list="briefOwnerOptions" placeholder="Wie trekt deze post?" autocomplete="off">
-            </div>
-            <div class="field">
-              <label for="briefDeadline">Klaar voor review op</label>
-              <input id="briefDeadline" type="date">
-            </div>
-            <div class="field">
-              <label for="briefAudience">Doelgroep</label>
-              <input id="briefAudience" placeholder="Bijv. HR-managers in de zorg" spellcheck="true" lang="nl">
-            </div>
-            <div class="field briefing-wide">
-              <label for="briefMessage">Kernboodschap</label>
-              <textarea id="briefMessage" placeholder="Wat moet de lezer onthouden of doen na het lezen?" spellcheck="true" lang="nl"></textarea>
-            </div>
-            <div class="field briefing-wide">
-              <label for="newNeedInput">Wat is er nodig?</label>
-              <ul class="needs-editor" id="needsEditor"></ul>
-              <div class="needs-add">
-                <input id="newNeedInput" placeholder="Bijv. foto van het event, akkoord van de klant" spellcheck="true" lang="nl">
-                <button type="button" id="addNeedBtn">Toevoegen</button>
-              </div>
-              <div class="needs-suggestions" id="needsSuggestions"></div>
-            </div>
-          </div>
-          <datalist id="briefGoalOptions"></datalist>
-          <datalist id="briefOwnerOptions"></datalist>
-        </section>
       </div>
     </form>
     <div class="drawer-actions">
@@ -1695,6 +1227,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="media-storage.js"></script>
+  <script src="planning.js"></script>
   <script>
     const storageKey = "linkedin-post-planner-v1";
     // Rijen van de vroegere Ideeën-pagina blijven in Supabase staan, maar horen niet in de planning.
@@ -1726,9 +1259,6 @@
     let remoteReady = false;
     let draggedPostId = "";
     let suppressPostClick = false;
-    let briefingColumnMissing = false;
-    let editorNeeds = [];
-    let boardDraggedId = "";
 
     const root = document.getElementById("calendarRoot");
     const periodTitle = document.getElementById("periodTitle");
@@ -1744,20 +1274,6 @@
     const attachmentPreview = document.getElementById("attachmentPreview");
     const plannerPage = document.getElementById("plannerPage");
     const boardPage = document.getElementById("boardPage");
-    const boardRoot = document.getElementById("boardRoot");
-    const boardSummary = document.getElementById("boardSummary");
-    const boardSearch = document.getElementById("boardSearch");
-    const boardOwnerFilter = document.getElementById("boardOwnerFilter");
-    const boardGoalFilter = document.getElementById("boardGoalFilter");
-    const boardShowAllPosted = document.getElementById("boardShowAllPosted");
-    const briefGoal = document.getElementById("briefGoal");
-    const briefOwner = document.getElementById("briefOwner");
-    const briefAudience = document.getElementById("briefAudience");
-    const briefMessage = document.getElementById("briefMessage");
-    const briefDeadline = document.getElementById("briefDeadline");
-    const needsEditor = document.getElementById("needsEditor");
-    const needsSuggestions = document.getElementById("needsSuggestions");
-    const newNeedInput = document.getElementById("newNeedInput");
 
     document.getElementById("prevBtn").addEventListener("click", () => movePeriod(-1));
     document.getElementById("nextBtn").addEventListener("click", () => movePeriod(1));
@@ -1842,100 +1358,13 @@
       setTimeout(() => { suppressPostClick = false; }, 120);
     });
 
-    boardSearch.addEventListener("input", renderBoard);
-    [boardOwnerFilter, boardGoalFilter, boardShowAllPosted].forEach(element => element.addEventListener("change", renderBoard));
-
-    boardRoot.addEventListener("click", event => {
-      if (event.target.closest("[data-board-need], .board-needs label")) return;
-      const add = event.target.closest("[data-board-add]");
-      if (add) { openEditor({ date: toDateInput(new Date()), status: add.dataset.boardAdd }); return; }
-      const card = event.target.closest("[data-board-post-id]");
-      if (!card) return;
-      const post = posts.find(item => item.id === card.dataset.boardPostId);
-      if (post) openEditor(post);
-    });
-
-    boardRoot.addEventListener("keydown", event => {
-      if (event.key !== "Enter" || event.target.matches("input")) return;
-      const card = event.target.closest("[data-board-post-id]");
-      const post = card && posts.find(item => item.id === card.dataset.boardPostId);
-      if (post) openEditor(post);
-    });
-
-    boardRoot.addEventListener("change", event => {
-      const checkbox = event.target.closest("[data-board-need]");
-      if (!checkbox) return;
-      const card = checkbox.closest("[data-board-post-id]");
-      toggleBoardNeed(card.dataset.boardPostId, checkbox.dataset.boardNeed, checkbox.checked);
-    });
-
-    boardRoot.addEventListener("dragstart", event => {
-      const card = event.target.closest("[data-board-post-id]");
-      if (!card) return;
-      boardDraggedId = card.dataset.boardPostId;
-      card.classList.add("dragging");
-      event.dataTransfer.effectAllowed = "move";
-      event.dataTransfer.setData("text/post-id", boardDraggedId);
-    });
-
-    boardRoot.addEventListener("dragover", event => {
-      const column = event.target.closest("[data-drop-status]");
-      if (!column || !boardDraggedId) return;
-      event.preventDefault();
-      event.dataTransfer.dropEffect = "move";
-      boardRoot.querySelectorAll(".drop-target").forEach(element => { if (element !== column) element.classList.remove("drop-target"); });
-      column.classList.add("drop-target");
-    });
-
-    boardRoot.addEventListener("drop", event => {
-      const column = event.target.closest("[data-drop-status]");
-      if (!column || !boardDraggedId) return;
-      event.preventDefault();
-      const id = boardDraggedId;
-      boardDraggedId = "";
-      moveBoardPost(id, column.dataset.dropStatus);
-    });
-
-    boardRoot.addEventListener("dragend", () => {
-      boardDraggedId = "";
-      boardRoot.querySelectorAll(".dragging, .drop-target").forEach(element => element.classList.remove("dragging", "drop-target"));
-    });
-
-    document.getElementById("addNeedBtn").addEventListener("click", () => {
-      addEditorNeed(newNeedInput.value);
-      newNeedInput.value = "";
-      newNeedInput.focus();
-    });
-    newNeedInput.addEventListener("keydown", event => {
-      if (event.key !== "Enter") return;
-      event.preventDefault();
-      addEditorNeed(newNeedInput.value);
-      newNeedInput.value = "";
-    });
-    needsSuggestions.addEventListener("click", event => {
-      const button = event.target.closest("[data-need-suggestion]");
-      if (button) addEditorNeed(button.dataset.needSuggestion);
-    });
-    needsEditor.addEventListener("click", event => {
-      const remove = event.target.closest("[data-need-remove]");
-      if (!remove) return;
-      editorNeeds = editorNeeds.filter(item => item.id !== remove.dataset.needRemove);
-      renderNeedsEditor();
-    });
-    needsEditor.addEventListener("change", event => {
-      const check = event.target.closest("[data-need-check]");
-      if (!check) return;
-      const item = editorNeeds.find(need => need.id === check.dataset.needCheck);
-      if (item) item.done = check.checked;
-      renderNeedsEditor();
-    });
-
     // De Ideeën-pagina is vervangen door Planning: oude lokale ideeën-opslag opruimen.
     ["linkedin-ideas-documents-v1", "linkedin-idea-folders-v1", "linkedin-collapsed-idea-folders-v1",
       "linkedin-active-idea-v1", "linkedin-deleted-ideas-v1"].forEach(key => localStorage.removeItem(key));
 
+    Planning.init();
     render();
-    if (localStorage.getItem(activePageStorageKey) === "board") setAppPage("board");
+    if (Planning.hasDeepLink() || localStorage.getItem(activePageStorageKey) === "board") setAppPage("board");
     initSupabase();
 
 
@@ -1991,7 +1420,8 @@
         element.hidden = showBoard;
       });
       try { localStorage.setItem(activePageStorageKey, showBoard ? "board" : "planner"); } catch (error) { /* geen voorkeur bewaren */ }
-      if (showBoard) renderBoard();
+      if (showBoard) Planning.show();
+      else Planning.hide();
     }
 
 
@@ -2049,6 +1479,7 @@
       if (!loaded) return;
 
       remoteReady = true;
+      Planning.onRemoteReady();
       supabaseClient
         .channel("linkedin-posts-calendar")
         .on(
@@ -2079,17 +1510,11 @@
       }
 
       const rows = data || [];
-      const localById = new Map(posts.map(post => [post.id, post]));
-      if (rows.length && !("briefing" in rows[0])) briefingColumnMissing = true;
-      const remotePosts = rows.filter(row => row.type !== ideaRowType).map(row => {
-        const post = rowToPost(row);
-        // Zonder kolom 'briefing' in Supabase bewaren we de briefing alleen in deze browser.
-        if (!("briefing" in row)) post.briefing = normalizeBriefing(localById.get(row.id)?.briefing);
-        return post;
-      });
+      const remotePosts = rows.filter(row => row.type !== ideaRowType && row.type !== Planning.rowType).map(rowToPost);
       const remoteIds = new Set(remotePosts.map(post => post.id));
       posts = [...remotePosts, ...posts.filter(post => !remoteIds.has(post.id))];
       savePosts(true);
+      Planning.ingestRows(rows);
       await refreshMediaUrls(false);
       render();
       return true;
@@ -2098,14 +1523,7 @@
     async function upsertRemotePost(post) {
       if (!remoteReady || !supabaseClient) return false;
       try {
-        const row = postToRow(post);
-        if (briefingColumnMissing) delete row.briefing;
-        let { error } = await supabaseClient.from(supabaseConfig.table).upsert(row, { onConflict: "id" });
-        if (error && !briefingColumnMissing && /briefing/i.test(error.message || "")) {
-          briefingColumnMissing = true;
-          delete row.briefing;
-          ({ error } = await supabaseClient.from(supabaseConfig.table).upsert(row, { onConflict: "id" }));
-        }
+        const { error } = await supabaseClient.from(supabaseConfig.table).upsert(postToRow(post), { onConflict: "id" });
         if (error) { console.warn("Post opslaan mislukt:", error.message); return false; }
         return true;
       } catch (error) { console.warn(error); return false; }
@@ -2143,8 +1561,7 @@
         status: post.status,
         hook: post.notes || post.hook || "",
         text: post.text,
-        goal: post.briefing?.goal || post.goal,
-        briefing: normalizeBriefing(post.briefing),
+        goal: post.goal,
         updated_at: new Date().toISOString()
       };
     }
@@ -2161,8 +1578,7 @@
         status: row.status || "idea",
         notes: row.hook || "",
         text: row.text || "",
-        goal: row.goal || "Zichtbaarheid",
-        briefing: normalizeBriefing(row.briefing)
+        goal: row.goal || "Zichtbaarheid"
       };
     }
 
@@ -2170,7 +1586,7 @@
       if (view === "month") renderMonth();
       else renderWeek();
       renderStats();
-      if (boardPage.classList.contains("active")) renderBoard();
+      Planning.refresh();
     }
 
     function renderStats() {
@@ -2300,7 +1716,7 @@
       const query = searchInput.value.trim().toLowerCase();
       return posts.filter(post => {
         const matchesFilter = filter === "all" || post.status === filter;
-        const haystack = [post.title, post.notes, post.hook, post.text, post.media, briefingSearchText(post)].join(" ").toLowerCase();
+        const haystack = [post.title, post.notes, post.hook, post.text, post.media].join(" ").toLowerCase();
         return matchesFilter && (!query || haystack.includes(query));
       });
     }
@@ -2319,7 +1735,6 @@
       document.getElementById("postStatus").value = post.status || "idea";
       document.getElementById("postText").value = post.text || "";
       document.getElementById("postNotes").value = post.notes || post.hook || "";
-      fillBriefingForm(post.briefing);
       document.getElementById("deleteBtn").style.visibility = editing ? "visible" : "hidden";
       updateScheduleSummary();
       drawer.classList.add("open");
@@ -2335,8 +1750,6 @@
       backdrop.classList.remove("open");
       drawer.setAttribute("aria-hidden", "true");
       form.reset();
-      editorNeeds = [];
-      renderNeedsEditor();
       currentAttachment = null;
       renderAttachmentPreview();
     }
@@ -2357,8 +1770,7 @@
         status: document.getElementById("postStatus").value,
         text: document.getElementById("postText").value.trim(),
         notes: document.getElementById("postNotes").value.trim(),
-        goal: existingPost?.goal || "Zichtbaarheid",
-        briefing: readBriefingForm()
+        goal: existingPost?.goal || "Zichtbaarheid"
       };
 
       savingPost = true;
@@ -2384,7 +1796,7 @@
         if (saved) {
           closeEditor();
           render();
-          if (briefingColumnMissing) document.getElementById("mediaStatus").textContent = "Opgeslagen · briefing alleen in deze browser (zie Planning-V1.md)";
+          Planning.onPostSaved(post);
         }
       }
     }
@@ -2644,263 +2056,6 @@
       }
       const date = parseLocalDate(dateValue);
       summary.textContent = `${date.getDate()} ${monthNames[date.getMonth()]} om ${timeValue || "--:--"}`;
-    }
-
-    // ---------- Planning (teambord met briefingkaarten) ----------
-    const boardColumns = [
-      { status: "idea", label: "Idee", hint: "Nog uitwerken" },
-      { status: "draft", label: "Concept", hint: "In voorbereiding" },
-      { status: "ready", label: "Klaar", hint: "Klaar om te plaatsen" },
-      { status: "posted", label: "Geplaatst", hint: "Laatste 30 dagen" }
-    ];
-    const defaultGoals = ["Zichtbaarheid", "Thought leadership", "Leads", "Werving", "Klantrelatie", "Kennisdeling"];
-    const needSuggestions = ["Posttekst", "Foto of beeld", "Video", "Review collega", "Akkoord klant", "Cijfers of bron"];
-
-    function normalizeBriefing(value) {
-      const briefing = value && typeof value === "object" ? value : {};
-      return {
-        goal: String(briefing.goal || "").trim(),
-        owner: String(briefing.owner || "").trim(),
-        audience: String(briefing.audience || "").trim(),
-        message: String(briefing.message || "").trim(),
-        deadline: /^\d{4}-\d{2}-\d{2}$/.test(briefing.deadline || "") ? briefing.deadline : "",
-        needs: Array.isArray(briefing.needs)
-          ? briefing.needs
-              .filter(item => item && String(item.text || "").trim())
-              .map(item => ({ id: item.id || crypto.randomUUID(), text: String(item.text).trim(), done: Boolean(item.done) }))
-          : []
-      };
-    }
-
-    function briefingSearchText(post) {
-      const briefing = normalizeBriefing(post.briefing);
-      return [briefing.goal, briefing.owner, briefing.audience, briefing.message, ...briefing.needs.map(item => item.text)].join(" ");
-    }
-
-    function fillBriefingForm(value) {
-      const briefing = normalizeBriefing(value);
-      briefGoal.value = briefing.goal;
-      briefOwner.value = briefing.owner;
-      briefAudience.value = briefing.audience;
-      briefMessage.value = briefing.message;
-      briefDeadline.value = briefing.deadline;
-      editorNeeds = briefing.needs.map(item => ({ ...item }));
-      newNeedInput.value = "";
-      renderBriefingOptions();
-      renderNeedsEditor();
-    }
-
-    function readBriefingForm() {
-      return normalizeBriefing({
-        goal: briefGoal.value,
-        owner: briefOwner.value,
-        audience: briefAudience.value,
-        message: briefMessage.value,
-        deadline: briefDeadline.value,
-        needs: editorNeeds
-      });
-    }
-
-    function uniqueValues(values) {
-      const seen = new Map();
-      values.map(value => String(value || "").trim()).filter(Boolean).forEach(value => {
-        const key = value.toLowerCase();
-        if (!seen.has(key)) seen.set(key, value);
-      });
-      return Array.from(seen.values()).sort((a, b) => a.localeCompare(b, "nl"));
-    }
-
-    function knownGoals() {
-      return uniqueValues([...defaultGoals, ...posts.map(post => post.briefing?.goal)]);
-    }
-
-    function knownOwners() {
-      return uniqueValues(posts.map(post => post.briefing?.owner));
-    }
-
-    function renderBriefingOptions() {
-      document.getElementById("briefGoalOptions").innerHTML = knownGoals().map(goal => `<option value="${escapeHtml(goal)}"></option>`).join("");
-      document.getElementById("briefOwnerOptions").innerHTML = knownOwners().map(owner => `<option value="${escapeHtml(owner)}"></option>`).join("");
-    }
-
-    function renderNeedsEditor() {
-      needsEditor.innerHTML = editorNeeds.map(item => `
-        <li class="${item.done ? "done" : ""}">
-          <input type="checkbox" data-need-check="${item.id}" ${item.done ? "checked" : ""} aria-label="Gereed: ${escapeHtml(item.text)}">
-          <span>${escapeHtml(item.text)}</span>
-          <button type="button" data-need-remove="${item.id}" title="Verwijderen" aria-label="Verwijder ${escapeHtml(item.text)}">×</button>
-        </li>`).join("");
-      const present = new Set(editorNeeds.map(item => item.text.toLowerCase()));
-      needsSuggestions.innerHTML = needSuggestions
-        .filter(text => !present.has(text.toLowerCase()))
-        .map(text => `<button type="button" data-need-suggestion="${escapeHtml(text)}">+ ${escapeHtml(text)}</button>`).join("");
-    }
-
-    function addEditorNeed(text) {
-      const value = String(text || "").trim();
-      if (!value) return;
-      editorNeeds.push({ id: crypto.randomUUID(), text: value, done: false });
-      renderNeedsEditor();
-    }
-
-    function initials(name) {
-      const parts = name.trim().split(/\s+/).filter(Boolean);
-      if (!parts.length) return "?";
-      return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
-    }
-
-    function ownerColor(name) {
-      const colors = ["#0a66c2", "#16764f", "#a15d00", "#6772e5", "#b42318", "#0f766e", "#7c3aed", "#475569"];
-      let hash = 0;
-      for (const char of name.toLowerCase()) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-      return colors[hash % colors.length];
-    }
-
-    function formatShortDate(value) {
-      if (!value) return "";
-      const date = parseLocalDate(value);
-      return `${weekdays[(date.getDay() + 6) % 7].toLowerCase()} ${date.getDate()} ${monthNames[date.getMonth()].slice(0, 3)}`;
-    }
-
-    function daysUntil(value) {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      return Math.round((parseLocalDate(value) - today) / 86400000);
-    }
-
-    function deadlineState(post, briefing) {
-      if (!briefing.deadline || post.status === "ready" || post.status === "posted") return "";
-      const days = daysUntil(briefing.deadline);
-      if (days < 0) return "overdue";
-      if (days <= 2) return "soon";
-      return "";
-    }
-
-    function boardFilteredPosts() {
-      const query = boardSearch.value.trim().toLowerCase();
-      const owner = boardOwnerFilter.value;
-      const goal = boardGoalFilter.value;
-      const showAllPosted = boardShowAllPosted.checked;
-      return posts.filter(post => {
-        const briefing = normalizeBriefing(post.briefing);
-        if (owner === "__none__" ? briefing.owner : owner && briefing.owner.toLowerCase() !== owner.toLowerCase()) return false;
-        if (goal === "__none__" ? briefing.goal : goal && briefing.goal.toLowerCase() !== goal.toLowerCase()) return false;
-        if (post.status === "posted" && !showAllPosted && post.date && daysUntil(post.date) < -30) return false;
-        if (!query) return true;
-        return [post.title, post.text, post.notes, briefingSearchText(post)].join(" ").toLowerCase().includes(query);
-      });
-    }
-
-    function renderBoardFilters() {
-      const fill = (select, allLabel, noneLabel, values) => {
-        const current = select.value;
-        select.innerHTML = `<option value="">${allLabel}</option>` + values.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("")
-          + `<option value="__none__">${noneLabel}</option>`;
-        select.value = [...select.options].some(option => option.value === current) ? current : "";
-      };
-      fill(boardOwnerFilter, "Iedereen", "Zonder eigenaar", knownOwners());
-      fill(boardGoalFilter, "Alle doelen", "Zonder doel", uniqueValues(posts.map(post => post.briefing?.goal)));
-    }
-
-    function renderBoard() {
-      renderBoardFilters();
-      const visible = boardFilteredPosts();
-      const active = visible.filter(post => post.status !== "posted");
-      const withoutOwner = active.filter(post => !normalizeBriefing(post.briefing).owner).length;
-      const withoutGoal = active.filter(post => !normalizeBriefing(post.briefing).goal).length;
-      const overdue = active.filter(post => deadlineState(post, normalizeBriefing(post.briefing)) === "overdue").length;
-      const openNeeds = active.reduce((sum, post) => sum + normalizeBriefing(post.briefing).needs.filter(item => !item.done).length, 0);
-      const pill = (count, label, warn) => `<span class="summary-pill ${warn && count ? "warn" : ""}"><strong>${count}</strong> ${label}</span>`;
-      boardSummary.innerHTML = pill(active.length, "in de pijplijn")
-        + pill(openNeeds, openNeeds === 1 ? "open taak" : "open taken")
-        + pill(overdue, "deadline verlopen", true)
-        + pill(withoutOwner, "zonder eigenaar", true)
-        + pill(withoutGoal, "zonder doel", true);
-
-      boardRoot.innerHTML = boardColumns.map(column => {
-        const columnPosts = visible
-          .filter(post => (post.status || "idea") === column.status)
-          .sort((a, b) => column.status === "posted"
-            ? `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`)
-            : `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
-        const hint = column.status === "posted" && boardShowAllPosted.checked ? "Alle geplaatste posts" : column.hint;
-        return `
-          <section class="board-column" data-drop-status="${column.status}" aria-label="${column.label}">
-            <div class="board-column-head">
-              <div class="board-column-title"><span class="dot ${column.status}"></span>${column.label}</div>
-              <span class="board-column-count">${columnPosts.length}</span>
-            </div>
-            <div class="board-column-hint">${hint}</div>
-            ${columnPosts.map(renderBoardCard).join("") || `<div class="board-empty">Sleep een kaart hierheen</div>`}
-            ${column.status !== "posted" ? `<button type="button" class="board-add" data-board-add="${column.status}">+ Post toevoegen</button>` : ""}
-          </section>`;
-      }).join("");
-    }
-
-    function renderBoardCard(post) {
-      const briefing = normalizeBriefing(post.briefing);
-      const done = briefing.needs.filter(item => item.done).length;
-      const total = briefing.needs.length;
-      const openNeeds = briefing.needs.filter(item => !item.done);
-      const shownNeeds = [...openNeeds, ...briefing.needs.filter(item => item.done)].slice(0, 3);
-      const state = deadlineState(post, briefing);
-      const message = briefing.message
-        ? `<p class="board-message">${escapeHtml(briefing.message)}</p>`
-        : post.text ? `<p class="board-message from-text">${escapeHtml(post.text.slice(0, 160))}</p>` : "";
-      return `
-        <article class="board-card ${post.status}" data-board-post-id="${post.id}" draggable="true" tabindex="0">
-          <div class="board-card-top">
-            <span class="goal-badge ${briefing.goal ? "" : "missing"}" title="Doel">${escapeHtml(briefing.goal || "Doel ontbreekt")}</span>
-            <span class="board-date" title="Publicatiedatum">${escapeHtml(formatShortDate(post.date))}${post.time ? ` · ${escapeHtml(post.time)}` : ""}</span>
-          </div>
-          <h3>${escapeHtml(post.title || "Zonder titel")}</h3>
-          ${message}
-          ${total ? `
-            <div class="board-progress" title="Wat is er nodig">
-              <div class="board-progress-bar"><span style="width:${Math.round(done / total * 100)}%"></span></div>
-              <span>${done}/${total} klaar</span>
-            </div>
-            <ul class="board-needs">
-              ${shownNeeds.map(item => `
-                <li class="${item.done ? "done" : ""}"><label>
-                  <input type="checkbox" data-board-need="${item.id}" ${item.done ? "checked" : ""}>
-                  <span>${escapeHtml(item.text)}</span>
-                </label></li>`).join("")}
-            </ul>
-            ${total > shownNeeds.length ? `<div class="board-needs-more">+ ${total - shownNeeds.length} meer</div>` : ""}` : ""}
-          <div class="board-card-foot">
-            <span class="owner ${briefing.owner ? "" : "missing"}">
-              <span class="owner-avatar" style="${briefing.owner ? `background:${ownerColor(briefing.owner)}` : ""}">${escapeHtml(briefing.owner ? initials(briefing.owner) : "?")}</span>
-              ${escapeHtml(briefing.owner || "Nog geen eigenaar")}
-            </span>
-            ${briefing.deadline ? `<span class="deadline ${state}" title="Klaar voor review op">${state === "overdue" ? "Verlopen: " : "Review "}${escapeHtml(formatShortDate(briefing.deadline))}</span>` : ""}
-          </div>
-        </article>`;
-    }
-
-    async function updatePostFromBoard(id, change, failMessage) {
-      if (mediaBusy || savingPost || migrationBusy) return;
-      const index = posts.findIndex(item => item.id === id);
-      if (index < 0) return;
-      const previous = posts[index];
-      const next = change({ ...previous, briefing: normalizeBriefing(previous.briefing) });
-      if (!next) { renderBoard(); return; }
-      if (remoteReady && !await upsertRemotePost(next)) { alert(failMessage); renderBoard(); return; }
-      const current = posts.findIndex(item => item.id === id);
-      if (current >= 0) posts[current] = next;
-      if (!savePosts(remoteReady) && !remoteReady && current >= 0) posts[current] = previous;
-      render();
-    }
-
-    function moveBoardPost(id, status) {
-      updatePostFromBoard(id, post => post.status === status ? null : { ...post, status }, "Online verplaatsen is mislukt. Probeer opnieuw.");
-    }
-
-    function toggleBoardNeed(id, needId, done) {
-      updatePostFromBoard(id, post => ({
-        ...post,
-        briefing: { ...post.briefing, needs: post.briefing.needs.map(item => item.id === needId ? { ...item, done } : item) }
-      }), "Online opslaan is mislukt. Probeer opnieuw.");
     }
 
     function startOfWeek(date) {
