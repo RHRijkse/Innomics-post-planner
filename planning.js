@@ -53,7 +53,7 @@ window.Planning = (() => {
   let deletedIds = new Set(loadJson(deletedKey, []));
   let mapView = { x: 0, y: 0, scale: 1, fitted: false, ...loadJson(viewKey, {}) };
   let statusFilter = "";
-  let showBranches = true;
+  let mapDepth = [0, 1, 99].includes(loadJson("linkedin-planning-depth-v1", 99)) ? loadJson("linkedin-planning-depth-v1", 99) : 99;
   let openId = "";
   let branchId = "";
   const expandedTasks = new Set();
@@ -303,6 +303,7 @@ window.Planning = (() => {
 
   function show() {
     visible = true;
+    mapView.fitted = false;
     if (openId && !projects.some(p => p.id === openId)) openId = "";
     render();
   }
@@ -375,28 +376,77 @@ window.Planning = (() => {
   }
 
   // ---------- mindmap ----------
+  // Gewicht = aantal zichtbare eindtakken; bepaalt hoeveel ruimte een tak of project krijgt.
+  function branchWeight(branch, depth) {
+    if (depth >= mapDepth || !branch.children.length) return 1;
+    return branch.children.reduce((sum, child) => sum + branchWeight(child, depth + 1), 0);
+  }
+
+  function projectWeight(project) {
+    if (!mapDepth) return 1;
+    return Math.max(1, project.branches.filter(b => b.text.trim()).reduce((sum, b) => sum + branchWeight(b, 1), 0));
+  }
+
   function layout() {
-    // Projecten die nooit zijn versleept, worden gelijkmatig rond het midden verdeeld.
+    // Projecten die nooit zijn versleept, krijgen ruimte rond het midden naar verhouding van hun takken.
     const free = projects.filter(p => !p.pinned);
-    const radius = Math.max(340, projects.length * 70);
+    const weights = free.map(p => Math.max(2, projectWeight(p)));
+    const total = weights.reduce((a, b) => a + b, 0) || 1;
+    const radius = Math.max(330, 140 + projects.reduce((sum, p) => sum + projectWeight(p), 0) * 15);
     let changed = false;
+    let cursor = -Math.PI / 2 - (weights[0] || 0) / total * Math.PI;
+    if (free.length === 2) cursor = -Math.PI;
     free.forEach((project, i) => {
-      const angle = -Math.PI / 2 + i * (Math.PI * 2 / Math.max(free.length, 1)) + (free.length === 2 ? Math.PI / 2 : 0);
-      const x = Math.round(Math.cos(angle) * radius * 1.25);
-      const y = Math.round(Math.sin(angle) * radius * 0.8);
+      const share = weights[i] / total * Math.PI * 2;
+      const angle = cursor + share / 2;
+      cursor += share;
+      const x = Math.round(Math.cos(angle) * radius * 1.3);
+      const y = Math.round(Math.sin(angle) * radius * 0.85);
       if (project.x !== x || project.y !== y) { project.x = x; project.y = y; changed = true; }
     });
     return changed;
   }
 
-  function branchPositions(project) {
-    const shown = project.branches.filter(b => b.text.trim()).slice(0, 8);
-    const base = Math.atan2(project.y, project.x || 0.001);
-    const spread = 0.42;
-    return shown.map((branch, i) => {
-      const angle = base + (i - (shown.length - 1) / 2) * spread;
-      return { branch, x: project.x + Math.cos(angle) * 205, y: project.y + Math.sin(angle) * 150 };
-    });
+  // Boomindeling: takken waaieren uit vanaf het project, subtakken verder naar buiten.
+  function branchLayout(project) {
+    const out = [];
+    if (!mapDepth) return out;
+    const top = project.branches.filter(b => b.text.trim());
+    if (!top.length) return out;
+    const base = project.x || project.y ? Math.atan2(project.y, project.x) : -Math.PI / 2;
+    const span = Math.max(0.6, Math.min(3.1, projectWeight(project) * 0.4));
+    const levelRadius = depth => 225 + (depth - 1) * 205;
+    const place = (list, depth, from, to, parent) => {
+      const total = list.reduce((sum, b) => sum + branchWeight(b, depth), 0) || 1;
+      let cursor = from;
+      list.forEach(branch => {
+        const share = (to - from) * branchWeight(branch, depth) / total;
+        const angle = cursor + share / 2;
+        const r = levelRadius(depth);
+        const node = {
+          branch, depth, angle, r,
+          x: Math.round(project.x + Math.cos(angle) * r * 1.12),
+          y: Math.round(project.y + Math.sin(angle) * r * 0.9),
+          parent,
+          desc: countDescendants(branch)
+        };
+        out.push(node);
+        if (depth < mapDepth && branch.children.length) place(branch.children.filter(c => c.text.trim()), depth + 1, cursor, cursor + share, node);
+        cursor += share;
+      });
+    };
+    place(top, 1, base - span / 2, base + span / 2, { x: project.x, y: project.y, r: 0 });
+    return out;
+  }
+
+  function branchCurve(project, node) {
+    const p = node.parent;
+    const a = node.angle;
+    const c1r = p.r + 70, c2r = node.r - 70;
+    const c1x = p.r ? project.x + Math.cos(a) * c1r * 1.12 : p.x + Math.cos(a) * 70;
+    const c1y = p.r ? project.y + Math.sin(a) * c1r * 0.9 : p.y + Math.sin(a) * 60;
+    const c2x = project.x + Math.cos(a) * c2r * 1.12, c2y = project.y + Math.sin(a) * c2r * 0.9;
+    return `M${p.x},${p.y} C${Math.round(c1x)},${Math.round(c1y)} ${Math.round(c2x)},${Math.round(c2y)} ${node.x},${node.y}`;
   }
 
   function renderMap() {
@@ -413,14 +463,16 @@ window.Planning = (() => {
     projects.forEach(project => {
       const dim = statusFilter && project.status !== statusFilter ? " dim" : "";
       const midX = project.x * 0.5, midY = project.y * 0.5;
-      lines.push(`<path class="pl-line${dim}" d="M0,0 C${midX * 0.6},${midY * 1.4} ${midX * 1.4},${midY * 0.6} ${project.x},${project.y}" stroke="${project.color}" />`);
-      if (showBranches) {
-        branchPositions(project).forEach(({ branch, x, y }) => {
-          lines.push(`<path class="pl-line thin${dim}" d="M${project.x},${project.y} Q${(project.x + x) / 2 + (y - project.y) * 0.15},${(project.y + y) / 2 - (x - project.x) * 0.15} ${x},${y}" stroke="${project.color}" />`);
-          const sub = countDescendants(branch);
-          nodes.push(`<button type="button" class="pl-leaf${dim}" data-open-branch="${branch.id}" data-project="${project.id}" style="left:${x}px;top:${y}px;--c:${project.color}" title="${esc(excerpt(branch.body, 160) || branch.text)}">${esc(branch.text)}${sub ? `<b>${sub}</b>` : ""}</button>`);
-        });
-      }
+      const trunk = Math.min(11, 4 + projectWeight(project) * 0.45);
+      lines.push(`<path class="pl-line${dim}" style="stroke-width:${trunk}" d="M0,0 C${midX * 0.6},${midY * 1.4} ${midX * 1.4},${midY * 0.6} ${project.x},${project.y}" stroke="${project.color}" />`);
+      branchLayout(project).forEach(node => {
+        const { branch, depth, x, y, desc } = node;
+        const width = depth === 1 ? Math.min(7, 2.6 + desc * 0.45) : Math.max(1.4, 2.6 - depth * 0.35 + Math.min(desc, 6) * 0.25);
+        lines.push(`<path class="pl-line branch d${Math.min(depth, 4)}${dim}" style="stroke-width:${width.toFixed(1)}" d="${branchCurve(project, node)}" stroke="${project.color}" />`);
+        const scale = desc ? Math.min(1.45, 1.06 + desc * 0.05) : 1;
+        const hidden = desc && depth >= mapDepth;
+        nodes.push(`<button type="button" class="pl-leaf d${Math.min(depth, 4)}${desc ? " has-kids" : ""}${dim}" data-open-branch="${branch.id}" data-project="${project.id}" style="left:${x}px;top:${y}px;--c:${project.color};--soft:${tint(project.color, .12)};--k:${scale.toFixed(2)}" title="${esc(branch.text)}${branch.body.trim() ? ` — ${esc(excerpt(branch.body, 160))}` : ""}">${esc(branch.text)}${desc ? `<b title="${desc} subtakken${hidden ? " (verborgen)" : ""}">${hidden ? "+" : ""}${desc}</b>` : ""}</button>`);
+      });
       const pr = progress(project);
       const st = statusOf(project.status);
       const next = nextMilestone(project);
@@ -452,7 +504,10 @@ window.Planning = (() => {
             ${statuses.map(s => `<button type="button" class="pl-chip ${statusFilter === s.id ? "on" : ""}" data-filter="${s.id}"><i style="background:${s.color}"></i>${s.label} <b>${counts[s.id]}</b></button>`).join("")}
           </div>
           <div class="pl-actions">
-            <label class="pl-switch"><input type="checkbox" data-toggle-branches ${showBranches ? "checked" : ""}> Takken tonen</label>
+            <div class="pl-depth" role="group" aria-label="Hoeveel takken tonen">
+              <span>Takken</span>
+              ${[[0, "Uit"], [1, "Hoofdtakken"], [99, "Alles"]].map(([d, label]) => `<button type="button" data-depth="${d}" class="${mapDepth === d ? "on" : ""}">${label}</button>`).join("")}
+            </div>
             <button type="button" class="primary" data-new-project>+ Nieuw project</button>
           </div>
         </div>
@@ -514,10 +569,10 @@ window.Planning = (() => {
     const points = [{ x: 0, y: 0 }];
     projects.forEach(p => {
       points.push({ x: p.x, y: p.y });
-      if (showBranches) branchPositions(p).forEach(b => points.push(b));
+      branchLayout(p).forEach(b => points.push(b));
     });
     const xs = points.map(p => p.x), ys = points.map(p => p.y);
-    const minX = Math.min(...xs) - 170, maxX = Math.max(...xs) + 170;
+    const minX = Math.min(...xs) - 180, maxX = Math.max(...xs) + 180;
     const minY = Math.min(...ys) - 90, maxY = Math.max(...ys) + 90;
     const panel = viewport.clientWidth > 900 && projects.length ? 300 : 0;
     const width = Math.max(1, viewport.clientWidth - panel), height = Math.max(1, viewport.clientHeight);
@@ -1006,6 +1061,13 @@ window.Planning = (() => {
     }
     if (q("[data-open]")) { openProject(q("[data-open]").dataset.open); return; }
     if (q("[data-open-branch][data-project]")) { const b = q("[data-open-branch]"); openProject(b.dataset.project, b.dataset.openBranch); return; }
+    if (q("[data-depth]") && !openId) {
+      mapDepth = Number(q("[data-depth]").dataset.depth);
+      storeJson("linkedin-planning-depth-v1", mapDepth);
+      mapView.fitted = false;
+      renderMap();
+      return;
+    }
     if (q("[data-filter]") && !openId) { statusFilter = q("[data-filter]").dataset.filter; renderMap(); return; }
     if (q("[data-zoom]")) {
       const kind = q("[data-zoom]").dataset.zoom;
@@ -1142,7 +1204,6 @@ window.Planning = (() => {
 
   function onChange(event) {
     const t = event.target;
-    if (t.matches("[data-toggle-branches]")) { showBranches = t.checked; mapView.fitted = false; renderMap(); return; }
     const project = current();
     if (!project) return;
     if (t.matches("[data-link-post]") && t.value) {

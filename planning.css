@@ -21,6 +21,10 @@
 .pl-chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 .pl-chip.on b { color: #fff; }
 .pl-actions { display: flex; align-items: center; gap: 12px; }
+.pl-depth { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.pl-depth span { font-size: 12px; font-weight: 700; color: var(--muted); padding: 0 6px; }
+.pl-depth button { min-height: 28px; border: 0; background: transparent; font-size: 12px; font-weight: 700; color: var(--muted); border-radius: 7px; padding: 0 9px; }
+.pl-depth button.on { background: var(--ink); color: #fff; }
 .pl-switch { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
 .pl-switch input { width: auto; min-height: 0; margin: 0; }
 
@@ -35,7 +39,9 @@
 .pl-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .pl-lines { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .pl-line { fill: none; stroke-width: 5; stroke-linecap: round; opacity: .55; transition: opacity .2s; }
-.pl-line.thin { stroke-width: 2.5; opacity: .45; stroke-dasharray: 2 6; }
+.pl-line.branch { opacity: .5; }
+.pl-line.branch.d2 { opacity: .4; }
+.pl-line.branch.d3, .pl-line.branch.d4 { opacity: .32; stroke-dasharray: 1 5; }
 .pl-line.dim { opacity: .08; }
 
 .pl-center {
@@ -75,12 +81,19 @@
 .pl-status::before { content: ""; width: 6px; height: 6px; border-radius: 99px; background: var(--s); }
 
 .pl-leaf {
-  position: absolute; transform: translate(-50%, -50%); min-height: 0; padding: 5px 12px; border-radius: 99px;
+  position: absolute; transform: translate(-50%, -50%) scale(var(--k, 1)); min-height: 0; padding: 5px 12px; border-radius: 99px;
   border: 1.5px solid var(--c); background: #fff; color: var(--ink); font-size: 12px; font-weight: 600;
-  white-space: nowrap; max-width: 170px; overflow: hidden; text-overflow: ellipsis;
-  box-shadow: 0 4px 12px rgba(17, 35, 52, .08); transition: opacity .2s;
+  white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 4px 12px rgba(17, 35, 52, .08); transition: opacity .2s, box-shadow .15s, background .15s;
+  display: inline-flex; align-items: center; z-index: 1;
 }
-.pl-leaf:hover { background: var(--c); color: #fff; border-color: var(--c); }
+.pl-leaf:hover { background: var(--c); color: #fff; border-color: var(--c); z-index: 3; box-shadow: 0 8px 20px rgba(17, 35, 52, .18); }
+.pl-leaf.d1 { font-size: 13px; padding: 6px 14px; border-width: 2px; z-index: 2; }
+.pl-leaf.d1.has-kids { background: var(--soft); font-weight: 800; padding: 8px 16px; box-shadow: 0 0 0 4px rgba(255, 255, 255, .8), 0 6px 16px rgba(17, 35, 52, .12); }
+.pl-leaf.d2 { font-size: 11.5px; }
+.pl-leaf.d2.has-kids { background: var(--soft); font-weight: 700; }
+.pl-leaf.d3, .pl-leaf.d4 { font-size: 11px; font-weight: 500; padding: 3px 10px; border-style: dashed; color: #33404c; }
+.pl-leaf.has-kids:hover { background: var(--c); }
 
 .pl-zoom { position: absolute; left: 14px; bottom: 14px; display: grid; gap: 6px; }
 .pl-zoom button { width: 38px; height: 38px; padding: 0; font-size: 18px; font-weight: 700; background: #fff; box-shadow: 0 4px 12px rgba(17, 35, 52, .1); }

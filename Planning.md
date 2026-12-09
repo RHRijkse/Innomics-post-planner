@@ -5,6 +5,7 @@ met eigen subtakken (onderwerpen). Klik op een project om de werkplek te openen.
 
 ## Mindmap
 - Sleep projecten om ze te ordenen; sleep de achtergrond om te schuiven, scroll of gebruik + / − om te zoomen, ⤢ zet alles in beeld.
+- Subtakken waaieren uit in de mindmap; hoe meer onder een tak hangt, hoe groter de tak en hoe dikker de lijn. Kies bovenaan of je takken Uit, alleen Hoofdtakken of Alles wilt zien.
 - Filter op status: Idee, Actief, On hold, Afgerond.
 - Rechts staat een overzicht: aantal actieve projecten, open taken, postideeën en de mijlpalen van de komende drie weken.
 - Een nieuw project kan vanuit een sjabloon (Campagne, Event, Klantcase, Werving, Thought leadership) met kant-en-klare takken, taken en mijlpalen.
