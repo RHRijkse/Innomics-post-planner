@@ -212,7 +212,6 @@
 .pl-lane.drop { border-color: var(--c); }
 .pl-lane-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 13px; }
 .pl-lane-head b { background: #fff; border-radius: 99px; padding: 1px 8px; font-size: 12px; color: var(--muted); }
-.pl-lane[data-lane="done"] .pl-task span { text-decoration: line-through; color: var(--muted); }
 .pl-task { background: #fff; border-radius: 10px; padding: 8px 8px 8px 10px; display: flex; align-items: center; gap: 8px; cursor: grab; box-shadow: 0 2px 6px rgba(17, 35, 52, .06); border-left: 4px solid var(--c); font-size: 13px; }
 .pl-task span { flex: 1; overflow-wrap: anywhere; }
 .pl-task-actions { display: flex; gap: 2px; opacity: .35; transition: opacity .15s; }
@@ -261,3 +260,66 @@
   .pl-dialog-row { grid-template-columns: 1fr; }
   .pl-workspace { padding: 12px; }
 }
+
+/* ---------- takken met subtakken ---------- */
+.pl-leaf b { margin-left: 6px; display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--c); color: #fff; font-size: 10px; }
+.pl-leaf:hover b { background: #fff; color: var(--c); }
+.pl-faint { color: #9aa6b2 !important; font-style: italic; }
+.pl-branch-list { display: grid; gap: 6px; }
+.pl-branch-row { display: flex; align-items: center; gap: 6px; }
+.pl-branch-open {
+  flex: 1; min-width: 0; height: auto; min-height: 0; text-align: left; display: grid; gap: 3px; padding: 8px 10px;
+  border-radius: 10px; border: 1px solid var(--line); border-left: 4px solid var(--c); background: #fff;
+}
+.pl-branch-open:hover { background: var(--soft); border-color: var(--c); }
+.pl-branch-open b { font-size: 14px; }
+.pl-branch-open small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-branch-kids { display: flex; flex-wrap: wrap; gap: 4px; }
+.pl-branch-kids i { font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 99px; background: var(--soft); border: 1px solid var(--mid); color: var(--ink); }
+.pl-count { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 99px; background: var(--c); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+
+.pl-crumbs { flex-wrap: wrap; }
+.pl-crumb { min-height: 28px !important; border: 0; background: transparent; padding: 0 4px; color: var(--muted); font-weight: 600 !important; }
+.pl-crumb:hover { color: var(--c); text-decoration: underline; }
+.pl-branch-hero { grid-template-columns: 1fr; gap: 6px; }
+.pl-level { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--c); }
+.pl-branch-stats { display: flex; gap: 12px; font-size: 13px; color: var(--muted); font-weight: 600; }
+
+.pl-tree { margin-top: 16px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px 18px 18px; display: grid; justify-items: center; gap: 0; box-shadow: 0 6px 18px rgba(17, 35, 52, .05); }
+.pl-tree-root { padding: 10px 22px; border-radius: 99px; background: var(--c); color: #fff; font-weight: 800; font-size: 16px; box-shadow: 0 0 0 6px var(--soft); position: relative; }
+.pl-tree-kids { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; padding-top: 34px; margin-top: 0; position: relative; }
+.pl-tree-kids::before { content: ""; position: absolute; top: 0; left: 50%; width: 2px; height: 16px; background: var(--c); opacity: .5; }
+.pl-tree-kids::after { content: ""; position: absolute; top: 16px; left: 12%; right: 12%; height: 2px; background: var(--c); opacity: .3; border-radius: 2px; }
+.pl-tree-kid {
+  position: relative; width: 220px; height: auto; min-height: 0; text-align: left; display: grid; gap: 6px; align-content: start;
+  padding: 12px; border-radius: 14px; border: 2px solid var(--c); background: #fff; box-shadow: 0 6px 16px rgba(17, 35, 52, .08);
+}
+.pl-tree-kid::before { content: ""; position: absolute; top: -20px; left: 50%; width: 2px; height: 18px; background: var(--c); opacity: .5; }
+.pl-tree-kid:hover { background: var(--soft); transform: translateY(-2px); }
+.pl-tree-kid b { font-size: 14px; }
+.pl-tree-kid small { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.pl-tree-add { margin-top: 16px; width: min(360px, 100%); }
+
+.pl-info { margin-top: 16px; }
+.pl-info textarea { min-height: 200px; font-size: 15px; line-height: 1.5; }
+.pl-overview { margin-top: 16px; }
+.pl-outline { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pl-outline .pl-outline { margin: 8px 0 0 14px; padding-left: 14px; border-left: 2px solid var(--mid); }
+.pl-outline-item { background: var(--soft); border-radius: 10px; padding: 8px 12px; }
+.pl-outline .pl-outline .pl-outline-item { background: #fff; border: 1px solid var(--line); }
+.pl-outline-item button { border: 0; background: transparent; padding: 0; min-height: 0; font-weight: 800; font-size: 14px; color: var(--ink); text-align: left; }
+.pl-outline-item button:hover { color: var(--c); text-decoration: underline; }
+.pl-outline-item p { margin: 4px 0 0; font-size: 13px; color: #33404c; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---------- uitklapbare taken ---------- */
+.pl-task { display: grid !important; gap: 6px; align-items: stretch !important; }
+.pl-task-head { display: flex; align-items: center; gap: 6px; }
+.pl-task-head > span { flex: 1; overflow-wrap: anywhere; cursor: pointer; }
+.pl-task-toggle { min-height: 22px; width: 22px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 12px; }
+.pl-task-has { margin-left: 6px; font-size: 11px; }
+.pl-task-preview { font-size: 12px; color: var(--muted); padding-left: 28px; cursor: pointer; }
+.pl-task.open { cursor: default; box-shadow: 0 6px 16px rgba(17, 35, 52, .12); }
+.pl-task-body { display: grid; gap: 6px; padding-left: 28px; }
+.pl-task-body input { min-height: 32px; padding: 5px 8px; font-size: 13px; font-weight: 700; }
+.pl-task-body textarea { min-height: 90px; font-size: 13px; }
+.pl-lane[data-lane="done"] .pl-task-head > span { text-decoration: line-through; color: var(--muted); }

@@ -55,6 +55,8 @@ window.Planning = (() => {
   let statusFilter = "";
   let showBranches = true;
   let openId = "";
+  let branchId = "";
+  const expandedTasks = new Set();
   let visible = false;
   let root = null;
   const saveTimers = new Map();
@@ -87,8 +89,8 @@ window.Planning = (() => {
       audience: String(p.audience || ""),
       start: validDate(p.start),
       end: validDate(p.end),
-      branches: list(p.branches, b => ({ id: b.id || uid(), text: String(b.text || "") })),
-      tasks: list(p.tasks, t => ({ id: t.id || uid(), text: String(t.text || ""), state: lanes.some(l => l.id === t.state) ? t.state : "todo" })),
+      branches: list(p.branches, b => normalizeBranch(b)),
+      tasks: list(p.tasks, t => ({ id: t.id || uid(), text: String(t.text || ""), body: String(t.body || ""), state: lanes.some(l => l.id === t.state) ? t.state : "todo" })),
       milestones: list(p.milestones, m => ({ id: m.id || uid(), text: String(m.text || ""), date: validDate(m.date), done: Boolean(m.done) })),
       notes: list(p.notes, n => ({ id: n.id || uid(), text: String(n.text || ""), color: n.color || noteColors[0] })),
       links: list(p.links, l => ({ id: l.id || uid(), url: String(l.url || ""), label: String(l.label || "") })),
@@ -100,6 +102,35 @@ window.Planning = (() => {
       createdAt: p.createdAt || new Date().toISOString(),
       updatedAt: p.updatedAt || new Date().toISOString()
     };
+  }
+
+  function normalizeBranch(b, depth = 0) {
+    return {
+      id: b.id || uid(),
+      text: String(b.text || ""),
+      body: String(b.body || ""),
+      children: depth < 12 ? list(b.children, c => normalizeBranch(c, depth + 1)) : []
+    };
+  }
+
+  // Zoek het pad (lijst van takken) naar een tak binnen een project.
+  function findBranchPath(branches, id, trail = []) {
+    for (const branch of branches) {
+      const path = [...trail, branch];
+      if (branch.id === id) return path;
+      const deeper = findBranchPath(branch.children, id, path);
+      if (deeper) return deeper;
+    }
+    return null;
+  }
+
+  function countDescendants(branch) {
+    return branch.children.reduce((sum, child) => sum + 1 + countDescendants(child), 0);
+  }
+
+  function excerpt(text, length = 110) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    return clean.length > length ? `${clean.slice(0, length - 1)}…` : clean;
   }
 
   function projectToRow(project) {
@@ -247,15 +278,21 @@ window.Planning = (() => {
     window.addEventListener("resize", () => { if (visible && !openId) applyView(); });
     window.addEventListener("hashchange", () => {
       const id = deepLinkId();
-      if (id && id !== openId && projects.some(p => p.id === id)) { openId = id; if (visible) render(); }
+      const tak = deepLinkBranch();
+      if (id && (id !== openId || tak !== branchId) && projects.some(p => p.id === id)) { openId = id; branchId = tak; if (visible) render(); }
     });
     document.addEventListener("keydown", event => {
       if (event.key === "Escape" && visible && openId && !document.querySelector(".pl-modal")) {
-        if (!event.target.matches("input, textarea")) closeProject();
+        if (!event.target.matches("input, textarea")) { if (branchId) goUp(); else closeProject(); }
       }
     });
     const linked = deepLinkId();
-    if (linked) openId = linked;
+    if (linked) { openId = linked; branchId = deepLinkBranch(); }
+  }
+
+  function deepLinkBranch() {
+    const match = location.hash.match(/tak=([\w-]+)/);
+    return match ? match[1] : "";
   }
 
   function deepLinkId() {
@@ -282,9 +319,12 @@ window.Planning = (() => {
 
   function render() {
     if (!root) return;
-    if (openId) renderWorkspace();
+    const project = current();
+    if (project && branchId && !findBranchPath(project.branches, branchId)) branchId = "";
+    if (openId && branchId) renderBranch();
+    else if (openId) renderWorkspace();
     else renderMap();
-    const target = openId ? `#project=${openId}` : "";
+    const target = openId ? `#project=${openId}${branchId ? `&tak=${branchId}` : ""}` : "";
     if (visible && location.hash !== target) history.replaceState(null, "", location.pathname + location.search + target);
   }
 
@@ -377,7 +417,8 @@ window.Planning = (() => {
       if (showBranches) {
         branchPositions(project).forEach(({ branch, x, y }) => {
           lines.push(`<path class="pl-line thin${dim}" d="M${project.x},${project.y} Q${(project.x + x) / 2 + (y - project.y) * 0.15},${(project.y + y) / 2 - (x - project.x) * 0.15} ${x},${y}" stroke="${project.color}" />`);
-          nodes.push(`<button type="button" class="pl-leaf${dim}" data-open="${project.id}" style="left:${x}px;top:${y}px;--c:${project.color}">${esc(branch.text)}</button>`);
+          const sub = countDescendants(branch);
+          nodes.push(`<button type="button" class="pl-leaf${dim}" data-open-branch="${branch.id}" data-project="${project.id}" style="left:${x}px;top:${y}px;--c:${project.color}" title="${esc(excerpt(branch.body, 160) || branch.text)}">${esc(branch.text)}${sub ? `<b>${sub}</b>` : ""}</button>`);
         });
       }
       const pr = progress(project);
@@ -635,15 +676,25 @@ window.Planning = (() => {
     return project;
   }
 
-  function openProject(id) {
+  function openProject(id, tak = "") {
     openId = id;
+    branchId = tak;
     render();
     root.scrollTop = 0;
     root.querySelector(".pl-workspace")?.scrollTo?.(0, 0);
   }
 
+  function goUp() {
+    const project = current();
+    const path = project ? findBranchPath(project.branches, branchId) : null;
+    branchId = path && path.length > 1 ? path[path.length - 2].id : "";
+    render();
+    root.scrollTop = 0;
+  }
+
   function closeProject() {
     openId = "";
+    branchId = "";
     render();
   }
 
@@ -690,11 +741,11 @@ window.Planning = (() => {
 
           <section class="pl-card">
             <h3><span>🌿</span> Takken in de mindmap</h3>
-            <p class="pl-muted">Onderwerpen of onderdelen van dit project.</p>
-            <div class="pl-branches">
-              ${project.branches.map(b => `<span class="pl-branch">${esc(b.text)}<button type="button" data-remove="branches" data-id="${b.id}" aria-label="Verwijder ${esc(b.text)}">×</button></span>`).join("")}
+            <p class="pl-muted">Klik op een tak om informatie in te vullen en subtakken toe te voegen.</p>
+            <div class="pl-branch-list">
+              ${project.branches.map(b => branchRowHtml(b)).join("") || `<p class="pl-muted">Nog geen takken.</p>`}
             </div>
-            <form class="pl-add" data-add="branches"><input placeholder="Nieuwe tak" spellcheck="true" lang="nl"><button type="submit">+</button></form>
+            <form class="pl-add" data-add="branches"><input placeholder="Nieuwe tak, bijv. Doelgroep" spellcheck="true" lang="nl"><button type="submit">+</button></form>
           </section>
 
           <section class="pl-card">
@@ -721,14 +772,7 @@ window.Planning = (() => {
                 <div class="pl-lane" data-lane="${lane.id}">
                   <div class="pl-lane-head">${lane.label}<b>${project.tasks.filter(t => t.state === lane.id).length}</b></div>
                   ${project.tasks.filter(t => t.state === lane.id).map(t => `
-                    <div class="pl-task" draggable="true" data-task="${t.id}">
-                      <span>${esc(t.text)}</span>
-                      <div class="pl-task-actions">
-                        ${lane.id !== "todo" ? `<button type="button" data-move-task="${t.id}" data-dir="-1" aria-label="Terug">←</button>` : ""}
-                        ${lane.id !== "done" ? `<button type="button" data-move-task="${t.id}" data-dir="1" aria-label="Verder">→</button>` : ""}
-                        <button type="button" data-remove="tasks" data-id="${t.id}" aria-label="Verwijder taak">×</button>
-                      </div>
-                    </div>`).join("")}
+                    ${taskHtml(t, lane)}`).join("")}
                   ${lane.id === "todo" ? `<form class="pl-add" data-add="tasks"><input placeholder="Nieuwe taak" spellcheck="true" lang="nl"><button type="submit">+</button></form>` : ""}
                 </div>`).join("")}
             </div>
@@ -774,6 +818,117 @@ window.Planning = (() => {
           <button type="button" class="danger" data-delete-project>Project verwijderen</button>
         </div>
       </div>`;
+  }
+
+  function taskHtml(t, lane) {
+    const open = expandedTasks.has(t.id);
+    return `
+      <div class="pl-task ${open ? "open" : ""}" draggable="${open ? "false" : "true"}" data-task="${t.id}">
+        <div class="pl-task-head">
+          <button type="button" class="pl-task-toggle" data-expand-task="${t.id}" aria-expanded="${open}" aria-label="${open ? "Inklappen" : "Uitklappen"}">${open ? "▾" : "▸"}</button>
+          <span data-expand-task="${t.id}">${esc(t.text)}${!open && t.body.trim() ? `<small class="pl-task-has">📝</small>` : ""}</span>
+          <div class="pl-task-actions">
+            ${lane.id !== "todo" ? `<button type="button" data-move-task="${t.id}" data-dir="-1" aria-label="Terug">←</button>` : ""}
+            ${lane.id !== "done" ? `<button type="button" data-move-task="${t.id}" data-dir="1" aria-label="Verder">→</button>` : ""}
+            <button type="button" data-remove="tasks" data-id="${t.id}" aria-label="Verwijder taak">×</button>
+          </div>
+        </div>
+        ${!open && t.body.trim() ? `<div class="pl-task-preview" data-expand-task="${t.id}">${esc(excerpt(t.body, 90))}</div>` : ""}
+        ${open ? `
+          <div class="pl-task-body">
+            <input data-list="tasks" data-id="${t.id}" data-key="text" value="${esc(t.text)}" aria-label="Taak" spellcheck="true" lang="nl">
+            <textarea data-list="tasks" data-id="${t.id}" data-key="body" placeholder="Omschrijving, afspraken, links…" spellcheck="true" lang="nl">${esc(t.body)}</textarea>
+          </div>` : ""}
+      </div>`;
+  }
+
+  function branchRowHtml(b) {
+    const sub = countDescendants(b);
+    return `
+      <div class="pl-branch-row">
+        <button type="button" class="pl-branch-open" data-open-branch="${b.id}">
+          <b>${esc(b.text || "Naamloze tak")}</b>
+          ${b.body.trim() ? `<small>${esc(excerpt(b.body, 90))}</small>` : `<small class="pl-faint">Nog geen informatie</small>`}
+          ${b.children.length ? `<span class="pl-branch-kids">${b.children.slice(0, 4).map(c => `<i>${esc(c.text)}</i>`).join("")}${b.children.length > 4 ? `<i>+${b.children.length - 4}</i>` : ""}</span>` : ""}
+        </button>
+        ${sub ? `<span class="pl-count" title="Subtakken">${sub}</span>` : ""}
+        <button type="button" class="pl-x" data-remove-branch="${b.id}" aria-label="Verwijder ${esc(b.text)}">×</button>
+      </div>`;
+  }
+
+  // ---------- takpagina ----------
+  function outlineHtml(branches, depth = 0) {
+    return `<ul class="pl-outline depth-${Math.min(depth, 4)}">${branches.map(b => `
+      <li>
+        <div class="pl-outline-item">
+          <button type="button" data-open-branch="${b.id}">${esc(b.text || "Naamloze tak")}</button>
+          ${b.body.trim() ? `<p>${esc(b.body)}</p>` : `<p class="pl-faint">Nog geen informatie</p>`}
+        </div>
+        ${b.children.length ? outlineHtml(b.children, depth + 1) : ""}
+      </li>`).join("")}</ul>`;
+  }
+
+  function renderBranch() {
+    const project = current();
+    const path = findBranchPath(project.branches, branchId);
+    const branch = path[path.length - 1];
+    const total = countDescendants(branch);
+    root.innerHTML = `
+      <div class="pl-workspace pl-branch-page" style="--c:${project.color};--soft:${tint(project.color, .1)};--mid:${tint(project.color, .22)}">
+        <div class="pl-crumbs">
+          <button type="button" data-up>← Terug</button>
+          <button type="button" class="pl-crumb" data-back>Mindmap</button><span>/</span>
+          <button type="button" class="pl-crumb" data-open-branch="">${esc(project.icon)} ${esc(project.name)}</button>
+          ${path.map((b, i) => `<span>/</span>${i === path.length - 1 ? `<b>${esc(b.text || "Naamloze tak")}</b>` : `<button type="button" class="pl-crumb" data-open-branch="${b.id}">${esc(b.text || "Naamloze tak")}</button>`}`).join("")}
+          <span class="pl-save" data-save-state>Alles opgeslagen</span>
+        </div>
+
+        <header class="pl-hero pl-branch-hero">
+          <div class="pl-level">Tak · niveau ${path.length}</div>
+          <input class="pl-hero-name" data-branch-field="text" value="${esc(branch.text)}" placeholder="Naam van de tak" aria-label="Naam van de tak" spellcheck="true" lang="nl">
+          <div class="pl-branch-stats"><span>🌿 ${branch.children.length} subtakken</span>${total > branch.children.length ? `<span>${total} in totaal</span>` : ""}</div>
+        </header>
+
+        <div class="pl-tree">
+          <div class="pl-tree-root">${esc(branch.text || "Naamloze tak")}</div>
+          ${branch.children.length ? `<div class="pl-tree-kids">${branch.children.map(c => `
+            <button type="button" class="pl-tree-kid" data-open-branch="${c.id}">
+              <b>${esc(c.text || "Naamloze tak")}</b>
+              ${c.body.trim() ? `<small>${esc(excerpt(c.body, 120))}</small>` : `<small class="pl-faint">Nog leeg</small>`}
+              ${c.children.length ? `<span class="pl-branch-kids">${c.children.slice(0, 5).map(g => `<i>${esc(g.text)}</i>`).join("")}${c.children.length > 5 ? `<i>+${c.children.length - 5}</i>` : ""}</span>` : ""}
+            </button>`).join("")}</div>` : ""}
+          <form class="pl-add pl-tree-add" data-add="subbranch"><input placeholder="Nieuwe subtak" spellcheck="true" lang="nl"><button type="submit">+</button></form>
+        </div>
+
+        <section class="pl-card pl-info">
+          <h3><span>📝</span> Informatie</h3>
+          <textarea data-branch-field="body" placeholder="Vul hier alles in over ${esc(branch.text || "deze tak")}: wie, wat, waarom, voorbeelden, afspraken…" spellcheck="true" lang="nl">${esc(branch.body)}</textarea>
+        </section>
+
+        ${total ? `
+        <section class="pl-card pl-overview">
+          <h3><span>🗂️</span> Alles onder "${esc(branch.text || "deze tak")}"</h3>
+          <p class="pl-muted">Overzicht van alle subtakken en wat erin staat. Klik op een naam om die tak te openen.</p>
+          ${outlineHtml(branch.children)}
+        </section>` : ""}
+
+        <div class="pl-footer">
+          <button type="button" class="danger" data-delete-branch>Tak verwijderen</button>
+        </div>
+      </div>`;
+  }
+
+  function currentBranch() {
+    const project = current();
+    const path = project && branchId ? findBranchPath(project.branches, branchId) : null;
+    return path ? path[path.length - 1] : null;
+  }
+
+  function removeBranch(project, id) {
+    const path = findBranchPath(project.branches, id);
+    if (!path) return;
+    const parentList = path.length > 1 ? path[path.length - 2].children : project.branches;
+    parentList.splice(parentList.findIndex(b => b.id === id), 1);
   }
 
   function progressBlock(pr, st) {
@@ -850,6 +1005,7 @@ window.Planning = (() => {
       return;
     }
     if (q("[data-open]")) { openProject(q("[data-open]").dataset.open); return; }
+    if (q("[data-open-branch][data-project]")) { const b = q("[data-open-branch]"); openProject(b.dataset.project, b.dataset.openBranch); return; }
     if (q("[data-filter]") && !openId) { statusFilter = q("[data-filter]").dataset.filter; renderMap(); return; }
     if (q("[data-zoom]")) {
       const kind = q("[data-zoom]").dataset.zoom;
@@ -858,6 +1014,33 @@ window.Planning = (() => {
     }
     if (q("[data-back]")) { closeProject(); return; }
     if (!project) return;
+    if (q("[data-up]")) { goUp(); return; }
+    if (q("[data-open-branch]")) { branchId = q("[data-open-branch]").dataset.openBranch; render(); root.scrollTop = 0; return; }
+    if (q("[data-remove-branch]")) {
+      const id = q("[data-remove-branch]").dataset.removeBranch;
+      const found = findBranchPath(project.branches, id);
+      const branch = found && found[found.length - 1];
+      if (branch && countDescendants(branch) && !confirm(`"${branch.text}" heeft subtakken. Alles verwijderen?`)) return;
+      removeBranch(project, id);
+      touch(project, { rerender: true });
+      return;
+    }
+    if (q("[data-delete-branch]")) {
+      const branch = currentBranch();
+      if (!branch || !confirm(`Tak "${branch.text}"${branch.children.length ? " en alle subtakken" : ""} verwijderen?`)) return;
+      const path = findBranchPath(project.branches, branch.id);
+      removeBranch(project, branch.id);
+      branchId = path.length > 1 ? path[path.length - 2].id : "";
+      touch(project, { rerender: true });
+      return;
+    }
+    if (q("[data-expand-task]")) {
+      const id = q("[data-expand-task]").dataset.expandTask;
+      if (expandedTasks.has(id)) expandedTasks.delete(id); else expandedTasks.add(id);
+      render();
+      if (expandedTasks.has(id)) root.querySelector(`[data-task="${id}"] textarea`)?.focus();
+      return;
+    }
     if (q("[data-status]")) { project.status = q("[data-status]").dataset.status; root.querySelectorAll("[data-status]").forEach(b => b.classList.toggle("on", b.dataset.status === project.status)); touch(project); return; }
     if (q("[data-set-color]")) { project.color = q("[data-set-color]").dataset.setColor; touch(project, { rerender: true }); return; }
     if (q("[data-cycle-icon]")) { project.icon = icons[(icons.indexOf(project.icon) + 1) % icons.length]; q("[data-cycle-icon]").textContent = project.icon; touch(project); return; }
@@ -934,6 +1117,18 @@ window.Planning = (() => {
     const project = current();
     if (!project) return;
     const t = event.target;
+    if (t.dataset.branchField) {
+      const branch = currentBranch();
+      if (branch) {
+        branch[t.dataset.branchField] = t.value;
+        if (t.dataset.branchField === "text") {
+          const crumb = root.querySelector(".pl-crumbs b"); if (crumb) crumb.textContent = t.value || "Naamloze tak";
+          const rootPill = root.querySelector(".pl-tree-root"); if (rootPill) rootPill.textContent = t.value || "Naamloze tak";
+        }
+        touch(project);
+      }
+      return;
+    }
     if (t.dataset.field) {
       project[t.dataset.field] = t.value;
       touch(project);
@@ -984,8 +1179,9 @@ window.Planning = (() => {
     const value = inputs[0].value.trim();
     if (!value) { inputs[0].focus(); return; }
     const kind = form.dataset.add;
-    if (kind === "branches") project.branches.push({ id: uid(), text: value });
-    if (kind === "tasks") project.tasks.push({ id: uid(), text: value, state: "todo" });
+    if (kind === "branches") project.branches.push(normalizeBranch({ text: value }));
+    if (kind === "subbranch") { const branch = currentBranch(); if (branch) branch.children.push(normalizeBranch({ text: value })); }
+    if (kind === "tasks") project.tasks.push({ id: uid(), text: value, body: "", state: "todo" });
     if (kind === "milestones") project.milestones.push({ id: uid(), text: value, date: validDate(inputs[1].value), done: false });
     if (kind === "links") project.links.push({ id: uid(), url: value, label: inputs[1].value.trim() });
     touch(project, { rerender: true });
@@ -1018,7 +1214,7 @@ window.Planning = (() => {
   }
 
   return {
-    rowType, init, show, hide, refresh, ingestRows, onRemoteReady, onPostSaved, hasDeepLink, flushPending,
+    rowType, init, show, hide, refresh, ingestRows, onRemoteReady, onPostSaved, hasDeepLink, flushPending, openBranch: (projectId, id) => openProject(projectId, id),
     // Voor tests en debugging.
     get projects() { return projects; }, createProject, openProject, closeProject, templates, render
   };

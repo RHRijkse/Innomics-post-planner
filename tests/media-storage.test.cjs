@@ -140,7 +140,7 @@ async function main() {
       await Planning.flushPending();
       const row=mock.rows.find(r=>r.id===project.id);
       const node=document.querySelector('[data-node="'+project.id+'"]');
-      const leaves=document.querySelectorAll('.pl-leaf[data-open="'+project.id+'"]').length;
+      const leaves=document.querySelectorAll('.pl-leaf[data-project="'+project.id+'"]').length;
       const postCountBefore=posts.length;
       await loadRemotePosts();
       return {rowType:row.type,kind:row.attachment.kind,tasks:row.attachment.tasks.length,node:!!node,leaves,
@@ -177,6 +177,47 @@ async function main() {
     assert(r.drawerOpen);assert.equal(r.title,'Terugblik met foto van de zaal');assert.equal(r.linkedTitle,'Terugblik met foto van de zaal');
     assert(r.linkedList);assert(r.hash.startsWith('#project='));
   });
+  await test('branches open as their own page with nested sub-branches, overview and expandable tasks',async()=>{
+    const r=await evaluate(`(async()=>{
+      setAppPage('board');
+      const project=Planning.createProject({name:'Takkentest',template:Planning.templates.find(t=>t.id==='campagne'),open:false});Planning.closeProject();
+      const leaf=[...document.querySelectorAll('.pl-leaf')].find(b=>b.textContent.includes('Doelgroep'));
+      leaf.click();
+      const root=document.getElementById('planningRoot');
+      const onBranchPage=!!root.querySelector('.pl-branch-page');
+      const body=root.querySelector('[data-branch-field="body"]');body.value='HR-managers in de zorg';body.dispatchEvent(new Event('input',{bubbles:true}));
+      const add=name=>{const f=root.querySelector('form[data-add="subbranch"]');f.querySelector('input').value=name;f.requestSubmit();};
+      add('Zorg');add('Onderwijs');
+      root.querySelector('.pl-tree-kid').click();
+      const level2=root.querySelector('.pl-level').textContent;
+      const b2=root.querySelector('[data-branch-field="body"]');b2.value='Ziekenhuizen en VVT';b2.dispatchEvent(new Event('input',{bubbles:true}));
+      add('Ziekenhuizen');
+      root.querySelector('[data-up]').click();
+      const overview=root.querySelector('.pl-overview').textContent;
+      const kidChips=root.querySelector('.pl-tree-kid .pl-branch-kids')?.textContent||'';
+      const hash=location.hash;
+      root.querySelector('[data-open-branch=""]').click();
+      const rowText=root.querySelector('.pl-branch-list').textContent;
+      const taskId=project.tasks[0].id;
+      root.querySelector('[data-expand-task="'+taskId+'"]').click();
+      const ta=root.querySelector('[data-task="'+taskId+'"] textarea');ta.value='Bespreken in teamoverleg';ta.dispatchEvent(new Event('input',{bubbles:true}));
+      root.querySelector('button[data-expand-task="'+taskId+'"]').click();
+      const preview=root.querySelector('[data-task="'+taskId+'"] .pl-task-preview')?.textContent||'';
+      await Planning.flushPending();
+      const saved=mock.rows.find(r=>r.id===project.id).attachment;
+      const dg=saved.branches.find(b=>b.text==='Doelgroep');
+      Planning.closeProject();
+      const leafBadge=[...document.querySelectorAll('.pl-leaf')].find(b=>b.textContent.includes('Doelgroep')).querySelector('b')?.textContent;
+      return {onBranchPage,level2,overview,kidChips,hash,rowText,preview,dgBody:dg.body,kids:dg.children.map(c=>c.text),grand:dg.children[0].children.map(c=>c.text),taskBody:saved.tasks[0].body,leafBadge};
+    })()`);
+    assert(r.onBranchPage);assert(r.level2.includes('2'));
+    assert(r.overview.includes('Zorg'));assert(r.overview.includes('Ziekenhuizen en VVT'));assert(r.overview.includes('Ziekenhuizen'));
+    assert(r.kidChips.includes('Ziekenhuizen'));assert(r.hash.includes('tak='));
+    assert(r.rowText.includes('HR-managers in de zorg'));assert(r.preview.includes('Bespreken'));
+    assert.equal(r.dgBody,'HR-managers in de zorg');assert.deepEqual(r.kids,['Zorg','Onderwijs']);assert.deepEqual(r.grand,['Ziekenhuizen']);
+    assert.equal(r.taskBody,'Bespreken in teamoverleg');assert.equal(r.leafBadge,'3');
+    await evaluate(`setAppPage('planner');`);
+  });
   await test('a project deleted elsewhere disappears and a deleted project is removed online',async()=>{
     const r=await evaluate(`(async()=>{
       const extra=Planning.createProject({name:'Tijdelijk',open:false});await Planning.flushPending();
@@ -188,7 +229,7 @@ async function main() {
       await new Promise(r=>setTimeout(r,50));
       return {goneLocally,remoteGone:!mock.rows.some(r=>r.id===project.id),open:!!document.querySelector('.pl-workspace'),left:Planning.projects.length};
     })()`);
-    assert(r.goneLocally);assert(r.remoteGone);assert.equal(r.open,false);assert.equal(r.left,0);
+    assert(r.goneLocally);assert(r.remoteGone);assert.equal(r.open,false);assert.equal(r.left,1);
     await evaluate(`setAppPage('planner');`);
   });
   await test('migration detects changes made before its database snapshot',async()=>{

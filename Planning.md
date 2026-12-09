@@ -12,9 +12,9 @@ met eigen subtakken (onderwerpen). Klik op een project om de werkplek te openen.
 ## Werkplek per project
 - Naam, icoon, kleur, status, start- en einddatum en voortgang.
 - Waarom dit project en voor wie.
-- Takken in de mindmap.
+- Takken in de mindmap. Klik op een tak (in de werkplek of direct in de mindmap) voor een eigen pagina met informatie en subtakken, zo diep als je wilt. Onderaan elke tak staat een overzicht van alle onderliggende takken en wat erin staat.
 - Mijlpalen op een tijdlijn (verlopen in rood).
-- Takenbord: Te doen, Bezig, Klaar (slepen of pijltjes).
+- Takenbord: Te doen, Bezig, Klaar (slepen of pijltjes). Klap een taak uit om de naam aan te passen en een omschrijving toe te voegen.
 - Postideeën als memobriefjes, met **Inplannen** om er direct een post in de kalender van te maken.
 - Links en materiaal, notities, en optioneel gekoppelde posts uit de kalender.
 - Een project heeft een eigen link (`#project=…`) die je kunt delen.
