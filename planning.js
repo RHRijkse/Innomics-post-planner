@@ -474,7 +474,7 @@ window.Planning = (() => {
         lines.push(`<path class="pl-line branch d${Math.min(depth, 4)}${dim}" style="stroke-width:${width.toFixed(1)}" d="${branchCurve(project, node)}" stroke="${project.color}" />`);
         const scale = desc ? Math.min(1.45, 1.06 + desc * 0.05) : 1;
         const hidden = desc && depth >= mapDepth;
-        nodes.push(`<button type="button" class="pl-leaf d${Math.min(depth, 4)}${desc ? " has-kids" : ""}${dim}" data-open-branch="${branch.id}" data-project="${project.id}" style="left:${x}px;top:${y}px;--c:${project.color};--soft:${tint(project.color, .12)};--k:${scale.toFixed(2)}" title="${esc(branch.text)}${branch.body.trim() ? ` — ${esc(excerpt(branch.body, 160))}` : ""}">${esc(branch.text)}${desc ? `<b title="${desc} subtakken${hidden ? " (verborgen)" : ""}">${hidden ? "+" : ""}${desc}</b>` : ""}</button>`);
+        nodes.push(`<button type="button" class="pl-leaf d${Math.min(depth, 4)}${desc ? " has-kids" : ""}${dim}" data-open-branch="${branch.id}" data-project="${project.id}" style="left:${x}px;top:${y}px;--c:${project.color};--soft:${tint(project.color, .12)};--k:${scale.toFixed(2)}" title="${esc(branch.text)}${branch.body.trim() ? ` — ${esc(excerpt(branch.body, 160))}` : ""}">${esc(branch.text)}${hidden ? `<i class="pl-more" title="Er zitten nog subtakken onder">…</i>` : ""}</button>`);
       });
       const pr = progress(project);
       const st = statusOf(project.status);
@@ -916,7 +916,6 @@ window.Planning = (() => {
           ${b.body.trim() ? `<small>${esc(excerpt(b.body, 90))}</small>` : `<small class="pl-faint">Nog geen informatie</small>`}
           ${b.children.length ? `<span class="pl-branch-kids">${b.children.slice(0, 4).map(c => `<i>${esc(c.text)}</i>`).join("")}${b.children.length > 4 ? `<i>+${b.children.length - 4}</i>` : ""}</span>` : ""}
         </button>
-        ${sub ? `<span class="pl-count" title="Subtakken">${sub}</span>` : ""}
         <button type="button" class="pl-x" data-remove-branch="${b.id}" aria-label="Verwijder ${esc(b.text)}">×</button>
       </div>`;
   }

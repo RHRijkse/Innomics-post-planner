@@ -337,3 +337,5 @@
 .pl-task-body input { min-height: 32px; padding: 5px 8px; font-size: 13px; font-weight: 700; }
 .pl-task-body textarea { min-height: 90px; font-size: 13px; }
 .pl-lane[data-lane="done"] .pl-task-head > span { text-decoration: line-through; color: var(--muted); }
+
+.pl-more { font-style: normal; margin-left: 4px; opacity: .6; }

@@ -207,7 +207,7 @@ async function main() {
       const saved=mock.rows.find(r=>r.id===project.id).attachment;
       const dg=saved.branches.find(b=>b.text==='Doelgroep');
       Planning.closeProject();
-      const leafBadge=[...document.querySelectorAll('.pl-leaf')].find(b=>b.textContent.includes('Doelgroep')).querySelector('b')?.textContent;
+      const leafBadge=[...document.querySelectorAll('.pl-leaf')].find(b=>b.textContent.includes('Doelgroep')).querySelector('b,.pl-more')?.textContent||'';
       return {onBranchPage,level2,overview,kidChips,hash,rowText,preview,dgBody:dg.body,kids:dg.children.map(c=>c.text),grand:dg.children[0].children.map(c=>c.text),taskBody:saved.tasks[0].body,leafBadge};
     })()`);
     assert(r.onBranchPage);assert(r.level2.includes('2'));
@@ -215,7 +215,7 @@ async function main() {
     assert(r.kidChips.includes('Ziekenhuizen'));assert(r.hash.includes('tak='));
     assert(r.rowText.includes('HR-managers in de zorg'));assert(r.preview.includes('Bespreken'));
     assert.equal(r.dgBody,'HR-managers in de zorg');assert.deepEqual(r.kids,['Zorg','Onderwijs']);assert.deepEqual(r.grand,['Ziekenhuizen']);
-    assert.equal(r.taskBody,'Bespreken in teamoverleg');assert.equal(r.leafBadge,'3');
+    assert.equal(r.taskBody,'Bespreken in teamoverleg');assert.equal(r.leafBadge,'');
     await evaluate(`setAppPage('planner');`);
   });
   await test('a project deleted elsewhere disappears and a deleted project is removed online',async()=>{
