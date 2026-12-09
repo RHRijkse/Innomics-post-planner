@@ -21,6 +21,7 @@ class Query {
       if (this.operation !== 'read' && mock.failWrite) return { data: null, error: { message: 'Test databasefout' } };
       if (this.operation === 'read') return { data: JSON.parse(JSON.stringify(mock.rows)), error: null };
       if (this.operation === 'upsert' || this.operation === 'insert') {
+        if (mock.noBriefingColumn && 'briefing' in this.value) return { data: null, error: { message: "Could not find the 'briefing' column of 'linkedin_posts' in the schema cache" } };
         const index = mock.rows.findIndex(row => row.id === this.value.id);
         if (index >= 0 && this.operation === 'insert') return { data: null, error: { message: 'Duplicate id' } };
         if (index >= 0) mock.rows[index] = this.value; else mock.rows.push(this.value);

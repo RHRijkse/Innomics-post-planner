@@ -21,6 +21,9 @@
 
     * { box-sizing: border-box; }
 
+    [hidden] { display: none !important; }
+    .page-view:not(.active) { display: none !important; }
+
     body {
       margin: 0;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -136,9 +139,6 @@
       display: grid;
     }
 
-    .page-view.active.ideas-page {
-      display: grid;
-    }
 
     .primary {
       background: var(--brand);
@@ -167,543 +167,489 @@
       overflow: hidden;
     }
 
-    .ideas-page {
-      grid-template-columns: 280px minmax(0, 1fr);
-      background: #e9eef3;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    .page-view.active.board-page {
+      display: grid;
     }
 
-    .ideas-sidebar {
+    .board-page {
+      grid-template-rows: auto auto 1fr;
       min-height: 0;
-      padding: 18px;
+    }
+
+    .board-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 18px 20px 8px;
+    }
+
+    .board-head h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .board-filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .board-filters input[type="search"] {
+      width: 240px;
+    }
+
+    .board-filters input[type="search"],
+    .board-filters select {
+      min-height: 36px;
+      padding: 6px 9px;
+      font-size: 13px;
+    }
+
+    .board-filters select {
+      width: auto;
+    }
+
+    .board-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .board-toggle input {
+      width: auto;
+      min-height: 0;
+    }
+
+    .board-summary {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 0 20px 12px;
+    }
+
+    .summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: white;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .summary-pill strong { color: var(--ink); }
+    .summary-pill.warn { border-color: #f1c7c2; background: #fff5f4; color: var(--red); }
+    .summary-pill.warn strong { color: var(--red); }
+
+    .board-columns {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(250px, 1fr));
+      gap: 14px;
+      padding: 0 20px 20px;
+      min-height: 0;
       overflow: auto;
-      border-right: 1px solid var(--line);
+      align-items: start;
+    }
+
+    .board-column {
+      background: #e4ebf1;
+      border-radius: 8px;
+      padding: 10px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      min-height: 200px;
+      border: 2px solid transparent;
+    }
+
+    .board-column.drop-target {
+      border-color: var(--brand);
+      background: #dce8f4;
+    }
+
+    .board-column-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 2px 0;
+    }
+
+    .board-column-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .board-column-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: white;
+      border-radius: 99px;
+      padding: 1px 8px;
+    }
+
+    .board-column-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: -6px;
+      padding: 0 2px;
+    }
+
+    .board-add {
+      min-height: 32px;
+      border-style: dashed;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .board-empty {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 14px 6px;
+    }
+
+    .board-card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 11px;
+      display: grid;
+      gap: 8px;
+      cursor: grab;
+      box-shadow: 0 4px 12px rgba(17, 35, 52, .05);
+    }
+
+    .board-card:hover { border-color: #9db7cf; }
+    .board-card.dragging { opacity: .45; cursor: grabbing; }
+    .board-card.idea { box-shadow: inset 4px 0 0 #6772e5, 0 4px 12px rgba(17, 35, 52, .05); }
+    .board-card.draft { box-shadow: inset 4px 0 0 var(--yellow), 0 4px 12px rgba(17, 35, 52, .05); }
+    .board-card.ready { box-shadow: inset 4px 0 0 var(--green), 0 4px 12px rgba(17, 35, 52, .05); }
+    .board-card.posted { box-shadow: inset 4px 0 0 #59636e, 0 4px 12px rgba(17, 35, 52, .05); }
+
+    .board-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .goal-badge {
+      display: inline-block;
+      max-width: 70%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #e8f1fb;
+      color: var(--brand-dark);
+    }
+
+    .goal-badge.missing {
+      background: var(--soft);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .board-date {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .board-card h3 {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .board-message {
+      margin: 0;
+      font-size: 12px;
+      color: #27323d;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .board-message.from-text { color: var(--muted); font-style: italic; }
+
+    .board-progress {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .board-progress-bar {
+      height: 6px;
+      border-radius: 99px;
+      background: var(--soft);
+      overflow: hidden;
+    }
+
+    .board-progress-bar span {
+      display: block;
+      height: 100%;
+      background: var(--green);
+      border-radius: 99px;
+    }
+
+    .board-needs {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 4px;
+    }
+
+    .board-needs label {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin: 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .board-needs input {
+      width: auto;
+      min-height: 0;
+      margin: 2px 0 0;
+    }
+
+    .board-needs .done span { text-decoration: line-through; color: var(--muted); }
+    .board-needs-more { font-size: 11px; color: var(--muted); }
+
+    .board-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--soft);
+      padding-top: 8px;
+    }
+
+    .owner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .owner-avatar {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 auto;
+      border-radius: 99px;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: white;
+      background: #59636e;
+    }
+
+    .owner.missing .owner-avatar { background: #c4ced8; }
+
+    .deadline { white-space: nowrap; font-weight: 700; }
+    .deadline.soon { color: var(--yellow); }
+    .deadline.overdue { color: var(--red); }
+
+    .briefing-strip {
+      border-top: 1px solid var(--line);
+      padding: 14px 20px 18px;
       background: #f8fafc;
     }
 
-    .ideas-sidebar-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
+    .briefing-strip h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
     }
 
-    .ideas-sidebar-actions {
+    .briefing-grid {
       display: grid;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .idea-organize-panel {
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      background: white;
-    }
-
-    .idea-organize-panel[hidden] {
-      display: none;
-    }
-
-    .idea-organize-panel summary {
-      min-height: 38px;
-      padding: 0 11px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
       gap: 10px;
-      color: var(--ink);
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 800;
+    }
+
+    .briefing-grid .field { margin-bottom: 0; }
+    .briefing-grid label { font-size: 11px; }
+
+    .briefing-grid input,
+    .briefing-grid textarea {
+      min-height: 36px;
+      padding: 7px 8px;
+      font-size: 13px;
+    }
+
+    .briefing-grid textarea { min-height: 64px; }
+    .briefing-wide { grid-column: 1 / -1; }
+
+    .needs-editor {
       list-style: none;
-      user-select: none;
-    }
-
-    .idea-organize-panel summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .idea-organize-panel[open] summary {
-      border-bottom: 1px solid var(--line);
-    }
-
-    .idea-organize-chevron {
-      color: var(--muted);
-      font-size: 16px;
-      transform: rotate(0);
-      transition: transform .16s ease;
-    }
-
-    .idea-organize-panel[open] .idea-organize-chevron {
-      transform: rotate(90deg);
-    }
-
-    .idea-organize-body {
-      padding: 10px;
-      display: grid;
-      gap: 8px;
-      background: #fbfcfd;
-    }
-
-    .idea-organize-body label {
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 800;
-    }
-
-    .idea-organize-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 7px;
-    }
-
-    .idea-organize-row button {
-      min-width: 42px;
-      padding: 0 9px;
-    }
-
-    .idea-folder-creator {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 7px;
-    }
-
-    .idea-folder-creator[hidden] {
-      display: none;
-    }
-
-    .ideas-sidebar h2 {
-      margin: 0;
-      font-size: 16px;
-    }
-
-    .ideas-list {
-      display: grid;
-      gap: 8px;
-    }
-
-    .idea-folder-group {
-      min-width: 0;
-    }
-
-    .idea-folder-toggle {
-      width: 100%;
-      min-height: 38px;
-      padding: 0 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-color: transparent;
-      color: var(--ink);
-      background: transparent;
-      text-align: left;
-    }
-
-    .idea-folder-toggle:hover {
-      border-color: var(--line);
-      background: #eef3f7;
-    }
-
-    .idea-folder-toggle.idea-folder-drop-target {
-      border-color: var(--brand);
-      background: #e8f2fb;
-      box-shadow: inset 3px 0 0 var(--brand);
-    }
-
-    .idea-folder-heading {
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .idea-folder-chevron {
-      width: 12px;
-      flex: 0 0 auto;
-      color: var(--muted);
-      font-size: 16px;
-      transform: rotate(0);
-      transition: transform .16s ease;
-    }
-
-    .idea-folder-toggle[aria-expanded="true"] .idea-folder-chevron {
-      transform: rotate(90deg);
-    }
-
-    .idea-folder-symbol {
-      position: relative;
-      width: 15px;
-      height: 11px;
-      flex: 0 0 auto;
-      border-radius: 2px;
-      background: #aab8c4;
-    }
-
-    .idea-folder-symbol::before {
-      content: "";
-      position: absolute;
-      left: 1px;
-      top: -3px;
-      width: 7px;
-      height: 4px;
-      border-radius: 2px 2px 0 0;
-      background: #aab8c4;
-    }
-
-    .idea-folder-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .idea-folder-count {
-      min-width: 22px;
-      padding: 2px 6px;
-      border-radius: 999px;
-      color: var(--muted);
-      background: #edf1f4;
-      font-size: 10px;
-      font-weight: 800;
-      text-align: center;
-    }
-
-    .idea-folder-documents {
-      display: grid;
-      gap: 6px;
-      padding: 4px 0 2px 12px;
-    }
-
-    .idea-folder-documents[hidden] {
-      display: none;
-    }
-
-    .idea-folder-empty {
-      padding: 8px 10px 10px 26px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .idea-document-item {
-      width: 100%;
-      min-height: 58px;
-      padding: 8px 9px;
-      display: grid;
-      grid-template-columns: 18px minmax(0, 1fr) 30px;
-      align-items: center;
-      gap: 8px;
-      text-align: left;
-      background: white;
-    }
-
-    .idea-document-item[draggable="true"] {
-      cursor: grab;
-    }
-
-    .idea-document-item.dragging {
-      opacity: .45;
-    }
-
-    .idea-document-item.idea-drop-target {
-      border-top: 3px solid var(--brand);
-    }
-
-    .idea-drag-handle {
-      color: #9aa5af;
-      font-size: 15px;
-      line-height: 1;
-      letter-spacing: -3px;
-      user-select: none;
-    }
-
-    .idea-document-item.active {
-      border-color: var(--brand);
-      box-shadow: inset 3px 0 0 var(--brand);
-    }
-
-    .idea-document-title {
-      display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .idea-document-date {
-      display: block;
-      margin-top: 3px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .idea-tags-preview {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-      margin-top: 5px;
-    }
-
-    .idea-tag {
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: #f1f3f5;
-      color: var(--muted);
-      font-size: 10px;
-    }
-
-    .idea-document-delete {
-      width: 30px;
-      min-height: 30px;
+      margin: 0 0 6px;
       padding: 0;
-      border: 0;
-      color: var(--muted);
-      background: transparent;
-      font-size: 18px;
-    }
-
-    .idea-document-delete:hover {
-      color: var(--red);
-      background: #fff1f0;
-    }
-
-    .ideas-empty-list {
-      padding: 14px 4px;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.45;
-    }
-
-    .idea-editor-shell {
-      min-width: 0;
-      min-height: 0;
       display: grid;
-      grid-template-rows: auto 1fr;
-      overflow: hidden;
+      gap: 4px;
     }
 
-    .idea-formatbar {
-      min-height: 58px;
-      padding: 10px 18px;
+    .needs-editor li {
       display: flex;
       align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-      border-bottom: 1px solid var(--line);
+      gap: 8px;
       background: white;
-      z-index: 2;
-    }
-
-    .idea-formatbar button,
-    .idea-formatbar select {
-      min-height: 34px;
-      width: auto;
-      padding: 0 10px;
-      background: white;
-    }
-
-    .idea-formatbar button {
-      min-width: 36px;
-      font-weight: 800;
-    }
-
-    .idea-save-status {
-      margin-left: auto;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .idea-workspace {
-      min-height: 0;
-      overflow: auto;
-      padding: 36px;
-      background: #e9eef3;
-    }
-
-    .idea-paper {
-      width: min(820px, 100%);
-      min-height: calc(100vh - 190px);
-      margin: 0 auto;
-      padding: 64px 76px 90px;
-      border: 1px solid #dfe5eb;
-      background: white;
-      box-shadow: 0 18px 45px rgba(17, 35, 52, .12);
-    }
-
-    .idea-title-input {
-      min-height: 52px;
-      padding: 0 0 16px;
-      border: 0;
-      border-bottom: 1px solid #e7ebef;
-      border-radius: 0;
-      font-size: 32px;
-      font-weight: 800;
-      line-height: 1.15;
-    }
-
-    .idea-title-input:focus {
-      outline: none;
-      border-bottom-color: var(--brand);
-    }
-
-    .idea-document-meta {
-      margin: 18px 0 8px;
-      padding: 12px;
-      display: grid;
-      grid-template-columns: minmax(180px, .75fr) minmax(260px, 1.25fr);
-      gap: 10px;
-      border: 1px solid #e4e9ee;
-      border-radius: 8px;
-      background: #fafbfd;
-    }
-
-    .idea-document-meta .field {
-      margin: 0;
-    }
-
-    .idea-document-meta input,
-    .idea-document-meta select {
-      min-height: 34px;
-      padding: 6px 8px;
-      font-size: 12px;
-    }
-
-    .idea-source-actions {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 7px;
-    }
-
-    .idea-source-actions a {
-      min-width: 38px;
-      min-height: 34px;
-      padding: 0 9px;
-      display: inline-grid;
-      place-items: center;
       border: 1px solid var(--line);
       border-radius: 6px;
-      color: var(--brand-dark);
-      text-decoration: none;
-      background: white;
+      padding: 4px 4px 4px 8px;
+      font-size: 13px;
     }
 
-    .idea-images {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 10px;
-      margin: 18px 0 2px;
-    }
+    .needs-editor li.done span { text-decoration: line-through; color: var(--muted); }
+    .needs-editor input[type="checkbox"] { width: auto; min-height: 0; margin: 0; }
+    .needs-editor span { flex: 1; overflow-wrap: anywhere; }
 
-    .idea-image-card {
-      position: relative;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #f5f7f9;
-    }
-
-    .idea-image-card img {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      display: block;
-      object-fit: cover;
-    }
-
-    .idea-image-remove {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 28px;
-      min-height: 28px;
+    .needs-editor button {
+      min-height: 26px;
+      width: 26px;
       padding: 0;
       border: 0;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, .66);
-      color: white;
-      font-size: 18px;
-    }
-
-    .idea-content {
-      min-height: 560px;
-      padding-top: 26px;
-      color: #202832;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 17px;
-      line-height: 1.65;
-      outline: none;
-    }
-
-    .idea-content:empty::before {
-      content: "Schrijf hier je ideeën. Gebruik koppen en lijsten om alles geordend te houden...";
-      color: #9aa5af;
-      pointer-events: none;
-    }
-
-    .idea-content h2 {
-      margin: 1.3em 0 .45em;
-      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-      font-size: 24px;
-      line-height: 1.25;
-    }
-
-    .idea-content p {
-      margin: 0 0 1em;
-    }
-
-    .idea-content ul,
-    .idea-content ol {
-      padding-left: 28px;
-    }
-
-    .idea-empty-editor {
-      min-height: 100%;
-      display: grid;
-      place-items: center;
-      padding: 30px;
       color: var(--muted);
-      text-align: center;
-    }
-
-    .idea-empty-editor div {
-      max-width: 360px;
-    }
-
-    .idea-delete-toast {
-      position: fixed;
-      left: 50%;
-      bottom: 24px;
-      z-index: 45;
-      min-width: 290px;
-      padding: 11px 12px 11px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      border-radius: 8px;
-      background: #17212b;
-      color: white;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, .24);
-      transform: translate(-50%, 18px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .16s ease, transform .16s ease;
-    }
-
-    .idea-delete-toast.visible {
-      transform: translate(-50%, 0);
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .idea-delete-toast button {
-      min-height: 32px;
-      border-color: rgba(255, 255, 255, .28);
       background: transparent;
-      color: white;
-      font-weight: 800;
+    }
+
+    .needs-add {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .needs-add button { min-height: 36px; }
+
+    .needs-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .needs-suggestions button {
+      min-height: 26px;
+      padding: 0 9px;
+      border-radius: 99px;
+      font-size: 12px;
+      color: var(--muted);
+      background: white;
     }
 
     .sidebar {
@@ -800,7 +746,6 @@
       flex: 0 0 auto;
     }
 
-    .dot.idea { background: #6772e5; }
     .dot.draft { background: var(--yellow); }
     .dot.ready { background: var(--green); }
     .dot.posted { background: #59636e; }
@@ -983,7 +928,6 @@
       cursor: grabbing;
     }
 
-    .post.idea { box-shadow: inset 4px 0 0 #6772e5, 0 4px 12px rgba(17, 35, 52, .05); }
     .post.draft { box-shadow: inset 4px 0 0 var(--yellow), 0 4px 12px rgba(17, 35, 52, .05); }
     .post.ready { box-shadow: inset 4px 0 0 var(--green), 0 4px 12px rgba(17, 35, 52, .05); }
     .post.posted { box-shadow: inset 4px 0 0 #59636e, 0 4px 12px rgba(17, 35, 52, .05); }
@@ -1461,28 +1405,22 @@
         overflow: visible;
       }
 
-      .ideas-page {
-        grid-template-columns: 1fr;
+
+
+
+
+
+      .board-columns {
+        grid-template-columns: repeat(4, minmax(240px, 82vw));
+        overflow-x: auto;
       }
 
-      .ideas-sidebar {
-        max-height: 260px;
-        border-right: 0;
-        border-bottom: 1px solid var(--line);
+      .board-filters input[type="search"] {
+        width: 100%;
       }
 
-      .idea-editor-shell {
-        overflow: visible;
-      }
-
-      .idea-workspace {
-        overflow: visible;
-        padding: 20px;
-      }
-
-      .idea-paper {
-        min-height: 700px;
-        padding: 46px 48px 70px;
+      .briefing-grid {
+        grid-template-columns: 1fr 1fr;
       }
 
       .stats {
@@ -1544,30 +1482,11 @@
         align-items: flex-start;
       }
 
-      .idea-formatbar {
-        padding: 9px 12px;
-      }
 
-      .idea-save-status {
-        width: 100%;
-        margin-left: 0;
-      }
 
-      .idea-workspace {
-        padding: 10px;
-      }
 
-      .idea-paper {
-        padding: 34px 24px 56px;
-      }
 
-      .idea-title-input {
-        font-size: 27px;
-      }
 
-      .idea-document-meta {
-        grid-template-columns: 1fr;
-      }
     }
   </style>
 </head>
@@ -1582,8 +1501,8 @@
         </div>
       </div>
       <nav class="app-nav" aria-label="Hoofdnavigatie">
-        <button id="plannerNavBtn" class="active" type="button">Planner</button>
-        <button id="ideasNavBtn" type="button">Ideeën</button>
+        <button id="plannerNavBtn" class="active" type="button">Kalender</button>
+        <button id="boardNavBtn" type="button">Planning</button>
       </nav>
       <div class="toolbar">
         <span id="mediaStatus" class="subtle" role="status" aria-live="polite"></span>
@@ -1642,88 +1561,22 @@
       </main>
     </div>
 
-    <section class="ideas-page page-view" id="ideasPage" aria-label="Ideeën">
-      <aside class="ideas-sidebar">
-        <div class="ideas-sidebar-head">
-          <div>
-            <h2>Ideeën</h2>
-            <div class="subtle"><span id="ideaCount">0</span> documenten</div>
-          </div>
-          <button class="primary" id="newIdeaBtn" type="button">+ Nieuw</button>
+    <section class="board-page page-view" id="boardPage" aria-label="Planning">
+      <div class="board-head">
+        <div class="month-title">
+          <h2>Planning</h2>
+          <span class="subtle">Waar werken we aan, wat is er nodig en waarom</span>
         </div>
-        <div class="ideas-sidebar-actions">
-          <input id="ideaSearchInput" type="search" placeholder="Zoek in alle ideeën..." aria-label="Zoek in alle ideeën">
-          <details class="idea-organize-panel" id="ideaOrganizePanel">
-            <summary>
-              <span>Document indelen</span>
-              <span class="idea-organize-chevron" aria-hidden="true">›</span>
-            </summary>
-            <div class="idea-organize-body">
-              <label for="ideaFolderSelect">Projectmap</label>
-              <div class="idea-organize-row">
-                <select id="ideaFolderSelect" aria-label="Projectmap van geselecteerd document"></select>
-                <button id="showFolderCreatorBtn" type="button" title="Nieuwe map">+ Map</button>
-              </div>
-              <div class="idea-folder-creator" id="ideaFolderCreator" hidden>
-                <input id="newIdeaFolderName" placeholder="Naam van projectmap">
-                <button class="primary" id="saveIdeaFolderBtn" type="button">Opslaan</button>
-              </div>
-            </div>
-          </details>
+        <div class="board-filters">
+          <input id="boardSearch" type="search" placeholder="Zoek op titel, doel of eigenaar" aria-label="Zoek in de planning">
+          <select id="boardOwnerFilter" aria-label="Filter op eigenaar"></select>
+          <select id="boardGoalFilter" aria-label="Filter op doel"></select>
+          <label class="board-toggle"><input type="checkbox" id="boardShowAllPosted"> Alle geplaatste tonen</label>
         </div>
-        <div class="ideas-list" id="ideasList"></div>
-      </aside>
-
-      <main class="idea-editor-shell">
-        <div class="idea-formatbar" id="ideaFormatbar">
-          <select id="ideaBlockType" aria-label="Tekststijl">
-            <option value="p">Normale tekst</option>
-            <option value="h2">Kop</option>
-          </select>
-          <button type="button" id="unicodeBoldBtn" title="Selectie omzetten naar 𝐯𝐞𝐭𝐭𝐞 tekst" aria-label="Unicode vet">𝐁</button>
-          <button type="button" data-idea-command="italic" title="Cursief" aria-label="Cursief"><em>I</em></button>
-          <button type="button" data-idea-command="insertUnorderedList" title="Opsomming" aria-label="Opsomming">• Lijst</button>
-          <button type="button" data-idea-command="insertOrderedList" title="Genummerde lijst" aria-label="Genummerde lijst">1. Lijst</button>
-          <button type="button" id="addIdeaImagesBtn" title="Afbeeldingen of screenshots toevoegen">▧ Beeld</button>
-          <span class="idea-save-status" id="ideaSaveStatus">Alles opgeslagen</span>
-        </div>
-
-        <div class="idea-workspace">
-          <article class="idea-paper" id="ideaPaper">
-            <input class="idea-title-input" id="ideaTitle" placeholder="Naam van dit ideeën-document" autocomplete="off" spellcheck="true" lang="nl">
-            <div class="idea-document-meta">
-              <div class="field">
-                <label for="ideaTagsInput">Tags</label>
-                <input id="ideaTagsInput" placeholder="event, alumni, video" spellcheck="true" lang="nl">
-              </div>
-              <div class="field source-field">
-                <label for="ideaSourceUrl">Bronlink of inspiratie</label>
-                <div class="idea-source-actions">
-                  <input id="ideaSourceUrl" type="url" placeholder="https://..." inputmode="url">
-                  <a id="openIdeaSourceLink" href="#" target="_blank" rel="noopener noreferrer" title="Bron openen" aria-label="Bron openen">↗</a>
-                </div>
-              </div>
-            </div>
-            <div class="idea-images" id="ideaImages"></div>
-            <div class="idea-content" id="ideaContent" contenteditable="true" spellcheck="true" lang="nl" aria-label="Ideeën-document"></div>
-          </article>
-          <div class="idea-empty-editor" id="ideaEmptyEditor" hidden>
-            <div>
-              <h2>Nog geen ideeën-document</h2>
-              <p>Maak een document aan en orden je ideeën met koppen, tekst en lijsten.</p>
-              <button class="primary" id="emptyNewIdeaBtn" type="button">Nieuw document</button>
-            </div>
-          </div>
-        </div>
-      </main>
+      </div>
+      <div class="board-summary" id="boardSummary" aria-live="polite"></div>
+      <div class="board-columns" id="boardRoot"></div>
     </section>
-  </div>
-
-  <input type="file" id="ideaImageInput" class="file-input" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
-
-  <div class="idea-delete-toast" id="ideaDeleteToast" role="status" aria-live="polite">
-    <span>Document verwijderd</span>
-    <button id="undoIdeaDeleteBtn" type="button">Ongedaan maken</button>
   </div>
 
   <div class="drawer-backdrop" id="backdrop"></div>
@@ -1791,6 +1644,42 @@
             <textarea id="postNotes" placeholder="Voeg hier feedback, aandachtspunten of informatie voor de post toe. Dit wordt niet in de post zelf getoond." spellcheck="true" lang="nl"></textarea>
           </div>
         </div>
+        <section class="briefing-strip" aria-label="Briefing">
+          <h3>Briefing voor het team</h3>
+          <div class="briefing-grid">
+            <div class="field">
+              <label for="briefGoal">Doel</label>
+              <input id="briefGoal" list="briefGoalOptions" placeholder="Bijv. Zichtbaarheid" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="briefOwner">Eigenaar</label>
+              <input id="briefOwner" list="briefOwnerOptions" placeholder="Wie trekt deze post?" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="briefDeadline">Klaar voor review op</label>
+              <input id="briefDeadline" type="date">
+            </div>
+            <div class="field">
+              <label for="briefAudience">Doelgroep</label>
+              <input id="briefAudience" placeholder="Bijv. HR-managers in de zorg" spellcheck="true" lang="nl">
+            </div>
+            <div class="field briefing-wide">
+              <label for="briefMessage">Kernboodschap</label>
+              <textarea id="briefMessage" placeholder="Wat moet de lezer onthouden of doen na het lezen?" spellcheck="true" lang="nl"></textarea>
+            </div>
+            <div class="field briefing-wide">
+              <label for="newNeedInput">Wat is er nodig?</label>
+              <ul class="needs-editor" id="needsEditor"></ul>
+              <div class="needs-add">
+                <input id="newNeedInput" placeholder="Bijv. foto van het event, akkoord van de klant" spellcheck="true" lang="nl">
+                <button type="button" id="addNeedBtn">Toevoegen</button>
+              </div>
+              <div class="needs-suggestions" id="needsSuggestions"></div>
+            </div>
+          </div>
+          <datalist id="briefGoalOptions"></datalist>
+          <datalist id="briefOwnerOptions"></datalist>
+        </section>
       </div>
     </form>
     <div class="drawer-actions">
@@ -1808,12 +1697,9 @@
   <script src="media-storage.js"></script>
   <script>
     const storageKey = "linkedin-post-planner-v1";
-    const ideasStorageKey = "linkedin-ideas-documents-v1";
-    const ideaFoldersStorageKey = "linkedin-idea-folders-v1";
-    const collapsedIdeaFoldersStorageKey = "linkedin-collapsed-idea-folders-v1";
-    const activeIdeaStorageKey = "linkedin-active-idea-v1";
-    const deletedIdeasStorageKey = "linkedin-deleted-ideas-v1";
+    // Rijen van de vroegere Ideeën-pagina blijven in Supabase staan, maar horen niet in de planning.
     const ideaRowType = "__idea_document__";
+    const activePageStorageKey = "linkedin-active-page-v1";
     const supabaseConfig = {
   url: "https://husduywspstzzuasafpn.supabase.co",
   anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh1c2R1eXdzcHN0enp1YXNhZnBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM5MzQ4MTksImV4cCI6MjA5OTUxMDgxOX0.xLa_vFZZXDnGensthB5BBNU2n6ypHmV3gohcA-30iRA",
@@ -1830,29 +1716,19 @@
     let migrationBusy = false;
     let loadingRemote = null;
     let mediaSelectionVersion = 0;
-    const pendingIdeaWrites = new Map();
 
     let posts = loadPosts();
-    let ideaDocuments = loadIdeaDocuments();
-    let ideaFolders = loadIdeaFolders();
-    let collapsedIdeaFolders = new Set(loadCollapsedIdeaFolders());
-    let hasSavedIdeaFolderState = localStorage.getItem(collapsedIdeaFoldersStorageKey) !== null;
-    let deletedIdeaIds = new Set(loadDeletedIdeaIds());
-    ideaDocuments = ideaDocuments.filter(item => !deletedIdeaIds.has(item.id));
-    let activeIdeaId = localStorage.getItem(activeIdeaStorageKey) || ideaDocuments[0]?.id || "";
     let cursor = new Date();
     let view = "month";
     let filter = "all";
     let currentAttachment = null;
     let supabaseClient = null;
     let remoteReady = false;
-    let ideaSaveTimer = null;
-    let pendingIdeaSync = [];
-    let recentlyDeletedIdea = null;
-    let ideaToastTimer = null;
     let draggedPostId = "";
     let suppressPostClick = false;
-    let draggedIdeaId = "";
+    let briefingColumnMissing = false;
+    let editorNeeds = [];
+    let boardDraggedId = "";
 
     const root = document.getElementById("calendarRoot");
     const periodTitle = document.getElementById("periodTitle");
@@ -1867,49 +1743,33 @@
     const documentInput = document.getElementById("documentInput");
     const attachmentPreview = document.getElementById("attachmentPreview");
     const plannerPage = document.getElementById("plannerPage");
-    const ideasPage = document.getElementById("ideasPage");
-    const ideasList = document.getElementById("ideasList");
-    const ideaCount = document.getElementById("ideaCount");
-    const ideaPaper = document.getElementById("ideaPaper");
-    const ideaEmptyEditor = document.getElementById("ideaEmptyEditor");
-    const ideaTitle = document.getElementById("ideaTitle");
-    const ideaContent = document.getElementById("ideaContent");
-    const ideaSaveStatus = document.getElementById("ideaSaveStatus");
-    const ideaDeleteToast = document.getElementById("ideaDeleteToast");
-    const ideaSearchInput = document.getElementById("ideaSearchInput");
-    const ideaFolderSelect = document.getElementById("ideaFolderSelect");
-    const ideaOrganizePanel = document.getElementById("ideaOrganizePanel");
-    const ideaTagsInput = document.getElementById("ideaTagsInput");
-    const ideaSourceUrl = document.getElementById("ideaSourceUrl");
-    const openIdeaSourceLink = document.getElementById("openIdeaSourceLink");
-    const ideaImageInput = document.getElementById("ideaImageInput");
-    const ideaImages = document.getElementById("ideaImages");
+    const boardPage = document.getElementById("boardPage");
+    const boardRoot = document.getElementById("boardRoot");
+    const boardSummary = document.getElementById("boardSummary");
+    const boardSearch = document.getElementById("boardSearch");
+    const boardOwnerFilter = document.getElementById("boardOwnerFilter");
+    const boardGoalFilter = document.getElementById("boardGoalFilter");
+    const boardShowAllPosted = document.getElementById("boardShowAllPosted");
+    const briefGoal = document.getElementById("briefGoal");
+    const briefOwner = document.getElementById("briefOwner");
+    const briefAudience = document.getElementById("briefAudience");
+    const briefMessage = document.getElementById("briefMessage");
+    const briefDeadline = document.getElementById("briefDeadline");
+    const needsEditor = document.getElementById("needsEditor");
+    const needsSuggestions = document.getElementById("needsSuggestions");
+    const newNeedInput = document.getElementById("newNeedInput");
 
     document.getElementById("prevBtn").addEventListener("click", () => movePeriod(-1));
     document.getElementById("nextBtn").addEventListener("click", () => movePeriod(1));
     document.getElementById("todayBtn").addEventListener("click", () => { cursor = new Date(); render(); });
     document.getElementById("newPostBtn").addEventListener("click", () => {
-      setAppPage("planner");
       openEditor({ date: toDateInput(new Date()) });
     });
     document.getElementById("plannerNavBtn").addEventListener("click", () => setAppPage("planner"));
-    document.getElementById("ideasNavBtn").addEventListener("click", () => setAppPage("ideas"));
-    document.getElementById("newIdeaBtn").addEventListener("click", createIdeaDocument);
-    document.getElementById("emptyNewIdeaBtn").addEventListener("click", createIdeaDocument);
-    document.getElementById("undoIdeaDeleteBtn").addEventListener("click", undoIdeaDelete);
+    document.getElementById("boardNavBtn").addEventListener("click", () => setAppPage("board"));
     document.getElementById("unicodePostBoldBtn").addEventListener("mousedown", event => {
       event.preventDefault();
       applyUnicodeBoldToPost();
-    });
-    document.getElementById("showFolderCreatorBtn").addEventListener("click", toggleIdeaFolderCreator);
-    document.getElementById("saveIdeaFolderBtn").addEventListener("click", createIdeaFolder);
-    document.getElementById("addIdeaImagesBtn").addEventListener("click", () => {
-      ideaImageInput.value = "";
-      ideaImageInput.click();
-    });
-    document.getElementById("unicodeBoldBtn").addEventListener("mousedown", event => {
-      event.preventDefault();
-      applyUnicodeBoldToSelection();
     });
     document.getElementById("monthViewBtn").addEventListener("click", () => setView("month"));
     document.getElementById("weekViewBtn").addEventListener("click", () => setView("week"));
@@ -1982,109 +1842,102 @@
       setTimeout(() => { suppressPostClick = false; }, 120);
     });
 
-    ideasList.addEventListener("click", event => {
-      const deleteButton = event.target.closest("[data-delete-idea]");
-      if (deleteButton) {
-        event.stopPropagation();
-        deleteIdeaDocument(deleteButton.dataset.deleteIdea);
-        return;
-      }
-      const folderButton = event.target.closest("[data-toggle-idea-folder]");
-      if (folderButton) {
-        const folder = decodeURIComponent(folderButton.dataset.toggleIdeaFolder);
-        const isExpanded = folderButton.getAttribute("aria-expanded") === "true";
-        setIdeaFolderCollapsed(folder, isExpanded);
-        return;
-      }
-      const item = event.target.closest("[data-idea-id]");
-      if (item) selectIdeaDocument(item.dataset.ideaId);
+    boardSearch.addEventListener("input", renderBoard);
+    [boardOwnerFilter, boardGoalFilter, boardShowAllPosted].forEach(element => element.addEventListener("change", renderBoard));
+
+    boardRoot.addEventListener("click", event => {
+      if (event.target.closest("[data-board-need], .board-needs label")) return;
+      const add = event.target.closest("[data-board-add]");
+      if (add) { openEditor({ date: toDateInput(new Date()), status: add.dataset.boardAdd }); return; }
+      const card = event.target.closest("[data-board-post-id]");
+      if (!card) return;
+      const post = posts.find(item => item.id === card.dataset.boardPostId);
+      if (post) openEditor(post);
     });
 
-    ideasList.addEventListener("dragstart", event => {
-      const item = event.target.closest("[data-idea-id]");
-      if (!item || event.target.closest("button")) return;
-      draggedIdeaId = item.dataset.ideaId;
-      item.classList.add("dragging");
+    boardRoot.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || event.target.matches("input")) return;
+      const card = event.target.closest("[data-board-post-id]");
+      const post = card && posts.find(item => item.id === card.dataset.boardPostId);
+      if (post) openEditor(post);
+    });
+
+    boardRoot.addEventListener("change", event => {
+      const checkbox = event.target.closest("[data-board-need]");
+      if (!checkbox) return;
+      const card = checkbox.closest("[data-board-post-id]");
+      toggleBoardNeed(card.dataset.boardPostId, checkbox.dataset.boardNeed, checkbox.checked);
+    });
+
+    boardRoot.addEventListener("dragstart", event => {
+      const card = event.target.closest("[data-board-post-id]");
+      if (!card) return;
+      boardDraggedId = card.dataset.boardPostId;
+      card.classList.add("dragging");
       event.dataTransfer.effectAllowed = "move";
-      event.dataTransfer.setData("text/idea-id", draggedIdeaId);
+      event.dataTransfer.setData("text/post-id", boardDraggedId);
     });
 
-    ideasList.addEventListener("dragover", event => {
-      if (!draggedIdeaId) return;
-      const folderTarget = event.target.closest("[data-folder-drop]");
-      const documentTarget = event.target.closest("[data-idea-id]");
-      if (!folderTarget && (!documentTarget || documentTarget.dataset.ideaId === draggedIdeaId)) return;
+    boardRoot.addEventListener("dragover", event => {
+      const column = event.target.closest("[data-drop-status]");
+      if (!column || !boardDraggedId) return;
       event.preventDefault();
-      ideasList.querySelectorAll(".idea-drop-target, .idea-folder-drop-target").forEach(element => {
-        element.classList.remove("idea-drop-target", "idea-folder-drop-target");
-      });
-      if (documentTarget && documentTarget.dataset.ideaId !== draggedIdeaId) {
-        documentTarget.classList.add("idea-drop-target");
-      } else if (folderTarget) {
-        folderTarget.classList.add("idea-folder-drop-target");
-      }
+      event.dataTransfer.dropEffect = "move";
+      boardRoot.querySelectorAll(".drop-target").forEach(element => { if (element !== column) element.classList.remove("drop-target"); });
+      column.classList.add("drop-target");
     });
 
-    ideasList.addEventListener("drop", event => {
-      if (!draggedIdeaId) return;
-      const documentTarget = event.target.closest("[data-idea-id]");
-      const folderTarget = event.target.closest("[data-folder-drop]");
-      if (!documentTarget && !folderTarget) return;
+    boardRoot.addEventListener("drop", event => {
+      const column = event.target.closest("[data-drop-status]");
+      if (!column || !boardDraggedId) return;
       event.preventDefault();
-      if (documentTarget && documentTarget.dataset.ideaId !== draggedIdeaId) {
-        reorderIdeaDocuments(draggedIdeaId, documentTarget.dataset.ideaId);
-      } else if (folderTarget) {
-        moveIdeaDocumentToFolder(
-          draggedIdeaId,
-          decodeURIComponent(folderTarget.dataset.folderDrop)
-        );
-      }
-      draggedIdeaId = "";
+      const id = boardDraggedId;
+      boardDraggedId = "";
+      moveBoardPost(id, column.dataset.dropStatus);
     });
 
-    ideasList.addEventListener("dragend", () => {
-      draggedIdeaId = "";
-      ideasList.querySelectorAll(".dragging, .idea-drop-target, .idea-folder-drop-target").forEach(element => {
-        element.classList.remove("dragging", "idea-drop-target", "idea-folder-drop-target");
-      });
+    boardRoot.addEventListener("dragend", () => {
+      boardDraggedId = "";
+      boardRoot.querySelectorAll(".dragging, .drop-target").forEach(element => element.classList.remove("dragging", "drop-target"));
     });
 
-    [ideaTitle, ideaContent, ideaTagsInput, ideaSourceUrl].forEach(element => {
-      element.addEventListener("input", scheduleIdeaSave);
+    document.getElementById("addNeedBtn").addEventListener("click", () => {
+      addEditorNeed(newNeedInput.value);
+      newNeedInput.value = "";
+      newNeedInput.focus();
     });
-    ideaFolderSelect.addEventListener("change", () => {
-      expandIdeaFolder(ideaFolderSelect.value);
-      scheduleIdeaSave();
+    newNeedInput.addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      addEditorNeed(newNeedInput.value);
+      newNeedInput.value = "";
     });
-    ideaSearchInput.addEventListener("input", () => renderIdeaDocuments({ preserveEditor: true }));
-    ideaImageInput.addEventListener("change", handleIdeaImageSelection);
-    ideaImages.addEventListener("click", event => {
-      const button = event.target.closest("[data-remove-idea-image]");
-      if (button) removeIdeaImage(button.dataset.removeIdeaImage);
+    needsSuggestions.addEventListener("click", event => {
+      const button = event.target.closest("[data-need-suggestion]");
+      if (button) addEditorNeed(button.dataset.needSuggestion);
     });
-    document.getElementById("newIdeaFolderName").addEventListener("keydown", event => {
-      if (event.key === "Enter") createIdeaFolder();
+    needsEditor.addEventListener("click", event => {
+      const remove = event.target.closest("[data-need-remove]");
+      if (!remove) return;
+      editorNeeds = editorNeeds.filter(item => item.id !== remove.dataset.needRemove);
+      renderNeedsEditor();
+    });
+    needsEditor.addEventListener("change", event => {
+      const check = event.target.closest("[data-need-check]");
+      if (!check) return;
+      const item = editorNeeds.find(need => need.id === check.dataset.needCheck);
+      if (item) item.done = check.checked;
+      renderNeedsEditor();
     });
 
-    document.querySelectorAll("[data-idea-command]").forEach(button => {
-      button.addEventListener("mousedown", event => {
-        event.preventDefault();
-        ideaContent.focus();
-        document.execCommand(button.dataset.ideaCommand, false);
-        scheduleIdeaSave();
-      });
-    });
-
-    document.getElementById("ideaBlockType").addEventListener("change", event => {
-      ideaContent.focus();
-      document.execCommand("formatBlock", false, event.target.value);
-      scheduleIdeaSave();
-      event.target.value = "p";
-    });
+    // De Ideeën-pagina is vervangen door Planning: oude lokale ideeën-opslag opruimen.
+    ["linkedin-ideas-documents-v1", "linkedin-idea-folders-v1", "linkedin-collapsed-idea-folders-v1",
+      "linkedin-active-idea-v1", "linkedin-deleted-ideas-v1"].forEach(key => localStorage.removeItem(key));
 
     render();
-    renderIdeaDocuments();
+    if (localStorage.getItem(activePageStorageKey) === "board") setAppPage("board");
     initSupabase();
+
 
     function loadPosts() {
   const saved = localStorage.getItem(storageKey);
@@ -2113,575 +1966,55 @@
       }
     }
 
-    function loadIdeaDocuments() {
-      const saved = localStorage.getItem(ideasStorageKey);
-      if (!saved) return [];
-      try {
-        const parsed = JSON.parse(saved);
-        return Array.isArray(parsed)
-          ? parsed.map((item, index) => normalizeIdeaDocument(item, index))
-          : [];
-      } catch (error) {
-        console.warn("Lokale ideeën konden niet worden gelezen:", error);
-        return [];
-      }
-    }
 
-    function normalizeIdeaDocument(item, index = 0) {
-      return {
-        ...item,
-        folder: item.folder || "Algemeen",
-        tags: Array.isArray(item.tags) ? item.tags : [],
-        sourceUrl: item.sourceUrl || "",
-        images: Array.isArray(item.images) ? item.images : [],
-        order: Number.isFinite(item.order) ? item.order : index
-      };
-    }
 
-    function loadIdeaFolders() {
-      let savedFolders = [];
-      try {
-        savedFolders = JSON.parse(localStorage.getItem(ideaFoldersStorageKey) || "[]");
-      } catch (error) {
-        console.warn("Ideeënmappen konden niet worden gelezen:", error);
-      }
-      const documentFolders = ideaDocuments.map(item => item.folder).filter(Boolean);
-      return Array.from(new Set(["Algemeen", ...(Array.isArray(savedFolders) ? savedFolders : []), ...documentFolders]));
-    }
 
-    function saveIdeaFolders() {
-      localStorage.setItem(ideaFoldersStorageKey, JSON.stringify(ideaFolders));
-    }
 
-    function loadCollapsedIdeaFolders() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(collapsedIdeaFoldersStorageKey) || "[]");
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (error) {
-        console.warn("Mapweergave kon niet worden gelezen:", error);
-        return [];
-      }
-    }
 
-    function saveCollapsedIdeaFolders() {
-      localStorage.setItem(
-        collapsedIdeaFoldersStorageKey,
-        JSON.stringify(Array.from(collapsedIdeaFolders))
-      );
-    }
 
-    function setIdeaFolderCollapsed(folder, collapsed) {
-      if (collapsed) collapsedIdeaFolders.add(folder);
-      else collapsedIdeaFolders.delete(folder);
-      hasSavedIdeaFolderState = true;
-      saveCollapsedIdeaFolders();
-      renderIdeaDocuments({ preserveEditor: true });
-    }
 
-    function expandIdeaFolder(folder) {
-      if (!folder) return;
-      collapsedIdeaFolders.delete(folder);
-      hasSavedIdeaFolderState = true;
-      saveCollapsedIdeaFolders();
-    }
 
-    function sortIdeaFolderNames(a, b) {
-      if (a === "Algemeen") return -1;
-      if (b === "Algemeen") return 1;
-      return a.localeCompare(b, "nl");
-    }
 
-    function toggleIdeaFolderCreator() {
-      const creator = document.getElementById("ideaFolderCreator");
-      creator.hidden = !creator.hidden;
-      if (!creator.hidden) document.getElementById("newIdeaFolderName").focus();
-    }
 
-    function createIdeaFolder() {
-      const input = document.getElementById("newIdeaFolderName");
-      const name = input.value.trim();
-      if (!name) return;
-      const existingFolder = ideaFolders.find(folder => folder.toLowerCase() === name.toLowerCase());
-      const folderName = existingFolder || name;
-      if (!existingFolder) {
-        ideaFolders.push(folderName);
-        saveIdeaFolders();
-      }
-      input.value = "";
-      document.getElementById("ideaFolderCreator").hidden = true;
-      ideaOrganizePanel.open = true;
-      expandIdeaFolder(folderName);
-      renderIdeaFolderOptions(folderName);
-      if (activeIdeaId) {
-        ideaFolderSelect.value = folderName;
-        scheduleIdeaSave();
-      } else {
-        renderIdeaDocuments({ preserveEditor: true });
-      }
-    }
 
-    function renderIdeaFolderOptions(documentFolder) {
-      const currentDocumentFolder = documentFolder || ideaFolderSelect.value || "Algemeen";
-      const options = ideaFolders
-        .slice()
-        .sort(sortIdeaFolderNames)
-        .map(folder => `<option value="${escapeHtml(folder)}">${escapeHtml(folder)}</option>`)
-        .join("");
-      ideaFolderSelect.innerHTML = options;
-      ideaFolderSelect.value = ideaFolders.includes(currentDocumentFolder) ? currentDocumentFolder : "Algemeen";
-    }
 
-    function loadDeletedIdeaIds() {
-      const saved = localStorage.getItem(deletedIdeasStorageKey);
-      if (!saved) return [];
-      try {
-        const parsed = JSON.parse(saved);
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (error) {
-        console.warn("Verwijderde ideeën konden niet worden gelezen:", error);
-        return [];
-      }
-    }
 
-    function saveDeletedIdeaIds() {
-      localStorage.setItem(deletedIdeasStorageKey, JSON.stringify(Array.from(deletedIdeaIds)));
-    }
 
-    function saveIdeaDocuments(quiet = false) {
-      try {
-        localStorage.setItem(ideasStorageKey, JSON.stringify(ideaDocuments));
-        return true;
-      } catch (error) {
-        ideaSaveStatus.textContent = "Opslaan mislukt";
-        if (!quiet) alert("De browseropslag is vol. Gebruik Foto-opslag bijwerken om bestaande bijlagen over te zetten.");
-        return false;
-      }
-    }
 
     function setAppPage(page) {
-      const showIdeas = page === "ideas";
-      if (!showIdeas && ideasPage.classList.contains("active")) persistActiveIdea(true);
-      plannerPage.classList.toggle("active", !showIdeas);
-      ideasPage.classList.toggle("active", showIdeas);
-      document.getElementById("plannerNavBtn").classList.toggle("active", !showIdeas);
-      document.getElementById("ideasNavBtn").classList.toggle("active", showIdeas);
+      const showBoard = page === "board";
+      plannerPage.classList.toggle("active", !showBoard);
+      boardPage.classList.toggle("active", showBoard);
+      document.getElementById("plannerNavBtn").classList.toggle("active", !showBoard);
+      document.getElementById("boardNavBtn").classList.toggle("active", showBoard);
       document.querySelectorAll(".planner-only").forEach(element => {
-        element.hidden = showIdeas;
+        element.hidden = showBoard;
       });
-      if (showIdeas) renderIdeaDocuments();
+      try { localStorage.setItem(activePageStorageKey, showBoard ? "board" : "planner"); } catch (error) { /* geen voorkeur bewaren */ }
+      if (showBoard) renderBoard();
     }
 
-    function createIdeaDocument() {
-      persistActiveIdea(true);
-      const now = new Date().toISOString();
-      const activeDocument = ideaDocuments.find(item => item.id === activeIdeaId);
-      const selectedFolder = ideaFolderSelect.value || activeDocument?.folder || "Algemeen";
-      const documentItem = {
-        id: crypto.randomUUID(),
-        title: "Nieuw ideeën-document",
-        content: "",
-        folder: selectedFolder,
-        tags: [],
-        sourceUrl: "",
-        images: [],
-        order: ideaDocuments.length ? Math.min(...ideaDocuments.map(item => item.order || 0)) - 1 : 0,
-        createdAt: now,
-        updatedAt: now
-      };
-      ideaDocuments.unshift(documentItem);
-      activeIdeaId = documentItem.id;
-      expandIdeaFolder(selectedFolder);
-      localStorage.setItem(activeIdeaStorageKey, activeIdeaId);
-      saveIdeaDocuments();
-      renderIdeaDocuments();
-      setAppPage("ideas");
-      upsertRemoteIdea(documentItem);
-      requestAnimationFrame(() => {
-        ideaTitle.focus();
-        ideaTitle.select();
-      });
-    }
 
-    function selectIdeaDocument(id) {
-      if (id === activeIdeaId) return;
-      persistActiveIdea(true);
-      activeIdeaId = id;
-      localStorage.setItem(activeIdeaStorageKey, activeIdeaId);
-      renderIdeaDocuments();
-    }
 
-    function reorderIdeaDocuments(sourceId, targetId) {
-      if (!sourceId || !targetId || sourceId === targetId) return;
-      const sourceIndex = ideaDocuments.findIndex(item => item.id === sourceId);
-      const targetIndex = ideaDocuments.findIndex(item => item.id === targetId);
-      if (sourceIndex < 0 || targetIndex < 0) return;
-      const targetFolder = ideaDocuments[targetIndex].folder || "Algemeen";
-      const [movedDocument] = ideaDocuments.splice(sourceIndex, 1);
-      const adjustedTarget = sourceIndex < targetIndex ? targetIndex - 1 : targetIndex;
-      movedDocument.folder = targetFolder;
-      ideaDocuments.splice(adjustedTarget, 0, movedDocument);
-      const now = new Date().toISOString();
-      ideaDocuments.forEach((item, index) => {
-        item.order = index;
-        item.updatedAt = now;
-      });
-      expandIdeaFolder(targetFolder);
-      saveIdeaDocuments();
-      renderIdeaDocuments({ preserveEditor: true });
-      ideaDocuments.forEach(item => upsertRemoteIdea(item));
-    }
 
-    function moveIdeaDocumentToFolder(id, folder) {
-      const documentItem = ideaDocuments.find(item => item.id === id);
-      if (!documentItem || !folder || documentItem.folder === folder) return;
-      documentItem.folder = folder;
-      documentItem.updatedAt = new Date().toISOString();
-      expandIdeaFolder(folder);
-      saveIdeaDocuments();
-      renderIdeaDocuments({ preserveEditor: true });
-      upsertRemoteIdea(documentItem);
-    }
 
-    function deleteIdeaDocument(id) {
-      const documentItem = ideaDocuments.find(item => item.id === id);
-      if (!documentItem) return;
-      if (id === activeIdeaId) {
-        clearTimeout(ideaSaveTimer);
-        ideaSaveTimer = null;
-      }
-      recentlyDeletedIdea = { ...documentItem };
-      deletedIdeaIds.add(id);
-      saveDeletedIdeaIds();
-      ideaDocuments = ideaDocuments.filter(item => item.id !== id);
-      activeIdeaId = ideaDocuments[0]?.id || "";
-      localStorage.setItem(activeIdeaStorageKey, activeIdeaId);
-      saveIdeaDocuments();
-      renderIdeaDocuments();
-      deleteRemoteIdea(id);
-      showIdeaDeleteToast();
-    }
 
-    function undoIdeaDelete() {
-      if (!recentlyDeletedIdea) return;
-      const documentItem = recentlyDeletedIdea;
-      recentlyDeletedIdea = null;
-      clearTimeout(ideaToastTimer);
-      ideaDeleteToast.classList.remove("visible");
-      deletedIdeaIds.delete(documentItem.id);
-      saveDeletedIdeaIds();
-      if (!ideaDocuments.some(item => item.id === documentItem.id)) {
-        documentItem.updatedAt = new Date().toISOString();
-        ideaDocuments.unshift(documentItem);
-      }
-      activeIdeaId = documentItem.id;
-      localStorage.setItem(activeIdeaStorageKey, activeIdeaId);
-      saveIdeaDocuments();
-      renderIdeaDocuments();
-      upsertRemoteIdea(documentItem);
-    }
 
-    function showIdeaDeleteToast() {
-      clearTimeout(ideaToastTimer);
-      ideaDeleteToast.classList.add("visible");
-      ideaToastTimer = setTimeout(() => {
-        ideaDeleteToast.classList.remove("visible");
-        recentlyDeletedIdea = null;
-      }, 5000);
-    }
 
-    function renderIdeaDocuments(options = {}) {
-      if (activeIdeaId && !ideaDocuments.some(item => item.id === activeIdeaId)) {
-        activeIdeaId = ideaDocuments[0]?.id || "";
-      }
-      if (!activeIdeaId && ideaDocuments.length) activeIdeaId = ideaDocuments[0].id;
-      const activeDocument = ideaDocuments.find(item => item.id === activeIdeaId);
-      renderIdeaFolderOptions(activeDocument?.folder || "Algemeen");
-      const query = ideaSearchInput.value.trim().toLowerCase();
-      const visibleDocuments = ideaDocuments
-        .filter(item => {
-          const plainText = htmlToPlainText(item.content || "");
-          const haystack = [item.title, item.folder, (item.tags || []).join(" "), item.sourceUrl, plainText]
-            .join(" ")
-            .toLowerCase();
-          return !query || haystack.includes(query);
-        })
-        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
-      localStorage.setItem(activeIdeaStorageKey, activeIdeaId);
-      ideaCount.textContent = visibleDocuments.length;
-      const folderNames = Array.from(new Set([
-        "Algemeen",
-        ...ideaFolders,
-        ...ideaDocuments.map(item => item.folder || "Algemeen")
-      ])).sort(sortIdeaFolderNames);
-      if (!hasSavedIdeaFolderState) {
-        const initiallyOpenFolder = activeDocument?.folder || "Algemeen";
-        folderNames.forEach(folder => {
-          if (folder !== initiallyOpenFolder) collapsedIdeaFolders.add(folder);
-        });
-        hasSavedIdeaFolderState = true;
-        saveCollapsedIdeaFolders();
-      }
-      const folderGroups = folderNames
-        .map(folder => ({
-          folder,
-          documents: visibleDocuments.filter(item => (item.folder || "Algemeen") === folder)
-        }))
-        .filter(group => !query || group.documents.length);
 
-      ideasList.innerHTML = folderGroups.length
-        ? folderGroups.map(group => {
-            const folderKey = encodeURIComponent(group.folder);
-            const isCollapsed = query
-              ? false
-              : collapsedIdeaFolders.has(group.folder);
-            return `
-              <section class="idea-folder-group">
-                <button
-                  class="idea-folder-toggle"
-                  type="button"
-                  data-toggle-idea-folder="${folderKey}"
-                  data-folder-drop="${folderKey}"
-                  aria-expanded="${!isCollapsed}"
-                >
-                  <span class="idea-folder-heading">
-                    <span class="idea-folder-chevron" aria-hidden="true">›</span>
-                    <span class="idea-folder-symbol" aria-hidden="true"></span>
-                    <span class="idea-folder-name">${escapeHtml(group.folder)}</span>
-                  </span>
-                  <span class="idea-folder-count">${group.documents.length}</span>
-                </button>
-                <div class="idea-folder-documents"${isCollapsed ? " hidden" : ""}>
-                  ${group.documents.length
-                    ? group.documents.map(renderIdeaDocumentItem).join("")
-                    : `<div class="idea-folder-empty">Nog geen documenten in deze map</div>`}
-                </div>
-              </section>
-            `;
-          }).join("")
-        : `<div class="ideas-empty-list">Geen ideeën gevonden met deze zoekopdracht.</div>`;
 
-      ideaPaper.hidden = !activeDocument;
-      ideaEmptyEditor.hidden = Boolean(activeDocument);
-      ideaOrganizePanel.hidden = !activeDocument;
-      document.getElementById("ideaFormatbar").hidden = !activeDocument;
 
-      if (activeDocument && !options.preserveEditor) {
-        ideaTitle.value = activeDocument.title || "";
-        ideaContent.innerHTML = sanitizeIdeaHtml(activeDocument.content || "");
-        ideaTagsInput.value = (activeDocument.tags || []).join(", ");
-        ideaSourceUrl.value = activeDocument.sourceUrl || "";
-        ideaSaveStatus.textContent = "Alles opgeslagen";
-      }
-      updateIdeaSourceLink(activeDocument?.sourceUrl || "");
-      renderIdeaImages(activeDocument);
-    }
 
-    function renderIdeaDocumentItem(item) {
-      return `
-        <div class="idea-document-item${item.id === activeIdeaId ? " active" : ""}" data-idea-id="${item.id}" role="button" tabindex="0" draggable="true">
-          <span class="idea-drag-handle" title="Verslepen">⋮⋮</span>
-          <div>
-            <span class="idea-document-title">${escapeHtml(item.title || "Naamloos document")}</span>
-            <span class="idea-document-date">${formatIdeaDate(item.updatedAt)}</span>
-            ${(item.tags || []).length ? `
-              <span class="idea-tags-preview">
-                ${item.tags.slice(0, 3).map(tag => `<span class="idea-tag">#${escapeHtml(tag)}</span>`).join("")}
-              </span>
-            ` : ""}
-          </div>
-          <button class="idea-document-delete" type="button" data-delete-idea="${item.id}" title="Document verwijderen" aria-label="Document verwijderen">×</button>
-        </div>
-      `;
-    }
 
-    function scheduleIdeaSave() {
-      const activeDocument = persistActiveIdea(false);
-      if (!activeDocument) return;
-      ideaSaveStatus.textContent = "Opslaan...";
-      clearTimeout(ideaSaveTimer);
-      ideaSaveTimer = setTimeout(async () => {
-        const savedRemotely = await upsertRemoteIdea(activeDocument);
-        ideaSaveStatus.textContent = savedRemotely === true
-          ? "Alles opgeslagen"
-          : savedRemotely === false
-            ? "Lokaal opgeslagen"
-            : "Opgeslagen in browser";
-      }, 900);
-    }
 
-    function persistActiveIdea(syncRemote) {
-      const activeDocument = ideaDocuments.find(item => item.id === activeIdeaId);
-      if (!activeDocument || ideaPaper.hidden) return null;
-      activeDocument.title = ideaTitle.value.trim() || "Naamloos document";
-      activeDocument.content = sanitizeIdeaHtml(ideaContent.innerHTML);
-      activeDocument.folder = ideaFolderSelect.value || "Algemeen";
-      activeDocument.tags = Array.from(new Set(
-        ideaTagsInput.value
-          .split(",")
-          .map(tag => tag.trim().replace(/^#/, ""))
-          .filter(Boolean)
-      ));
-      activeDocument.sourceUrl = normalizeWebUrl(ideaSourceUrl.value);
-      activeDocument.updatedAt = new Date().toISOString();
-      const cached = saveIdeaDocuments(remoteReady);
-      renderIdeaDocuments({ preserveEditor: true });
-      if (syncRemote) {
-        clearTimeout(ideaSaveTimer);
-        ideaSaveTimer = null;
-        upsertRemoteIdea(activeDocument).then(synced => {
-          ideaSaveStatus.textContent = synced === true ? (cached ? "Alles opgeslagen" : "Online opgeslagen · browseropslag vol")
-            : (cached ? "Lokaal opgeslagen · synchroniseren mislukt" : "Opslaan mislukt · houd deze pagina open");
-        });
-      }
-      return activeDocument;
-    }
 
-    function mergeIdeaDocuments(localDocuments, remoteDocuments) {
-      const merged = new Map(remoteDocuments.map(item => [item.id, item]));
-      const pending = [];
-      localDocuments.forEach(localDocument => {
-        const remoteDocument = merged.get(localDocument.id);
-        if (!remoteDocument || (localDocument.updatedAt || "") > (remoteDocument.updatedAt || "")) {
-          merged.set(localDocument.id, localDocument);
-          pending.push(localDocument);
-        }
-      });
-      return {
-        documents: Array.from(merged.values())
-          .map((item, index) => normalizeIdeaDocument(item, index))
-          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
-        pending
-      };
-    }
 
-    function sanitizeIdeaHtml(html) {
-      const container = document.createElement("div");
-      container.innerHTML = html || "";
-      const allowed = new Set(["P", "BR", "H2", "UL", "OL", "LI", "STRONG", "B", "EM", "I"]);
-      const dangerous = new Set(["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "LINK", "META"]);
-      Array.from(container.querySelectorAll("*")).forEach(element => {
-        if (dangerous.has(element.tagName)) {
-          element.remove();
-          return;
-        }
-        if (!allowed.has(element.tagName)) {
-          element.replaceWith(...Array.from(element.childNodes));
-          return;
-        }
-        Array.from(element.attributes).forEach(attribute => element.removeAttribute(attribute.name));
-      });
-      return container.innerHTML;
-    }
 
-    function formatIdeaDate(value) {
-      const date = value ? new Date(value) : new Date();
-      return date.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
-    }
 
-    function isIdeaEditorFocused() {
-      return document.activeElement === ideaTitle || document.activeElement === ideaContent;
-    }
 
-    function htmlToPlainText(html) {
-      const container = document.createElement("div");
-      container.innerHTML = html || "";
-      return container.textContent || "";
-    }
 
-    function normalizeWebUrl(value) {
-      const trimmed = (value || "").trim();
-      if (!trimmed) return "";
-      const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-      try {
-        return new URL(candidate).href;
-      } catch (error) {
-        return trimmed;
-      }
-    }
 
-    function updateIdeaSourceLink(value) {
-      const url = normalizeWebUrl(value);
-      const valid = /^https?:\/\//i.test(url);
-      openIdeaSourceLink.href = valid ? url : "#";
-      openIdeaSourceLink.hidden = !valid;
-    }
-
-    async function handleIdeaImageSelection() {
-      if (loadingRemote) await loadingRemote;
-      const activeDocument = ideaDocuments.find(item => item.id === activeIdeaId);
-      const files = Array.from(ideaImageInput.files || []);
-      if (!activeDocument || !files.length || mediaBusy || migrationBusy) return;
-      if (!remoteReady) { alert("Foto’s toevoegen kan zodra de online opslag verbonden is."); return; }
-      persistActiveIdea(true);
-      mediaBusy = true;
-      document.getElementById("addIdeaImagesBtn").disabled = true;
-      ideaSaveStatus.textContent = "Foto’s verkleinen en uploaden…";
-      try {
-        // Commit each successful file, so a failure on file 2 never loses file 1.
-        for (const file of files) {
-          if (!file.type.startsWith("image/")) continue;
-          const uploaded = { ...await PlannerMedia.upload(file), id: crypto.randomUUID() };
-          if (!ideaDocuments.includes(activeDocument)) throw new Error("Het idee is verwijderd; de foto is niet meer gekoppeld.");
-          activeDocument.images = [...(activeDocument.images || []), uploaded];
-          activeDocument.updatedAt = new Date().toISOString();
-          const cached = saveIdeaDocuments(true);
-          const synced = await upsertRemoteIdea(activeDocument);
-          if (activeIdeaId === activeDocument.id) renderIdeaImages(activeDocument);
-          if (synced !== true) throw new Error(cached ? "Foto lokaal bewaard, maar online opslaan is mislukt. Probeer opnieuw op te slaan." : "Online opslaan is mislukt. Houd deze pagina open en probeer opnieuw op te slaan.");
-        }
-        ideaSaveStatus.textContent = "Foto’s online opgeslagen";
-      } catch (error) {
-        ideaSaveStatus.textContent = "Foto toevoegen niet afgerond";
-        alert(error.message);
-      } finally {
-        mediaBusy = false;
-        document.getElementById("addIdeaImagesBtn").disabled = false;
-        ideaImageInput.value = "";
-      }
-    }
-
-    function renderIdeaImages(activeDocument) {
-      const images = activeDocument?.images || [];
-      ideaImages.innerHTML = images.map(image => `
-        <figure class="idea-image-card">
-          ${PlannerMedia.source(image) ? `<img src="${escapeHtml(PlannerMedia.source(image))}" alt="${escapeHtml(image.name || "Idee-afbeelding")}">` : `<p class="subtle">Foto tijdelijk niet beschikbaar</p>`}
-          <button class="idea-image-remove" type="button" data-remove-idea-image="${image.id}" aria-label="Afbeelding verwijderen">×</button>
-        </figure>
-      `).join("");
-      ideaImages.hidden = !images.length;
-    }
-
-    function removeIdeaImage(imageId) {
-      const activeDocument = ideaDocuments.find(item => item.id === activeIdeaId);
-      if (!activeDocument) return;
-      activeDocument.images = (activeDocument.images || []).filter(image => image.id !== imageId);
-      activeDocument.updatedAt = new Date().toISOString();
-      saveIdeaDocuments();
-      renderIdeaImages(activeDocument);
-      upsertRemoteIdea(activeDocument);
-    }
-
-    function applyUnicodeBoldToSelection() {
-      const selection = window.getSelection();
-      if (!selection || selection.rangeCount === 0 || !selection.toString()) {
-        alert("Selecteer eerst de tekst die je vet wilt maken.");
-        return;
-      }
-      const range = selection.getRangeAt(0);
-      if (!ideaContent.contains(range.commonAncestorContainer)) {
-        alert("Selecteer tekst in het ideeën-document.");
-        return;
-      }
-      const replacement = document.createTextNode(toUnicodeBold(selection.toString()));
-      range.deleteContents();
-      range.insertNode(replacement);
-      range.setStartAfter(replacement);
-      range.collapse(true);
-      selection.removeAllRanges();
-      selection.addRange(range);
-      scheduleIdeaSave();
-    }
 
     function toUnicodeBold(value) {
       return Array.from(value).map(character => {
@@ -2716,15 +2049,6 @@
       if (!loaded) return;
 
       remoteReady = true;
-      const ideasToDelete = Array.from(deletedIdeaIds);
-      for (const id of ideasToDelete) {
-        await deleteRemoteIdea(id);
-      }
-      const ideasToSync = pendingIdeaSync.slice();
-      pendingIdeaSync = [];
-      for (const documentItem of ideasToSync) {
-        await upsertRemoteIdea(documentItem);
-      }
       supabaseClient
         .channel("linkedin-posts-calendar")
         .on(
@@ -2755,30 +2079,33 @@
       }
 
       const rows = data || [];
-      const remotePosts = rows.filter(row => row.type !== ideaRowType).map(rowToPost);
+      const localById = new Map(posts.map(post => [post.id, post]));
+      if (rows.length && !("briefing" in rows[0])) briefingColumnMissing = true;
+      const remotePosts = rows.filter(row => row.type !== ideaRowType).map(row => {
+        const post = rowToPost(row);
+        // Zonder kolom 'briefing' in Supabase bewaren we de briefing alleen in deze browser.
+        if (!("briefing" in row)) post.briefing = normalizeBriefing(localById.get(row.id)?.briefing);
+        return post;
+      });
       const remoteIds = new Set(remotePosts.map(post => post.id));
       posts = [...remotePosts, ...posts.filter(post => !remoteIds.has(post.id))];
-      const remoteIdeas = rows
-        .filter(row => row.type === ideaRowType && !deletedIdeaIds.has(row.id))
-        .map(rowToIdeaDocument);
-      const mergedIdeas = mergeIdeaDocuments(ideaDocuments, remoteIdeas);
-      ideaDocuments = mergedIdeas.documents;
-      ideaFolders = Array.from(new Set(["Algemeen", ...ideaFolders, ...ideaDocuments.map(item => item.folder).filter(Boolean)]));
-      saveIdeaFolders();
-      pendingIdeaSync = mergedIdeas.pending;
       savePosts(true);
-      saveIdeaDocuments(true);
       await refreshMediaUrls(false);
       render();
-      renderIdeaDocuments({ preserveEditor: isIdeaEditorFocused() });
       return true;
     }
 
     async function upsertRemotePost(post) {
       if (!remoteReady || !supabaseClient) return false;
       try {
-        const { error } = await supabaseClient.from(supabaseConfig.table)
-          .upsert(postToRow(post), { onConflict: "id" });
+        const row = postToRow(post);
+        if (briefingColumnMissing) delete row.briefing;
+        let { error } = await supabaseClient.from(supabaseConfig.table).upsert(row, { onConflict: "id" });
+        if (error && !briefingColumnMissing && /briefing/i.test(error.message || "")) {
+          briefingColumnMissing = true;
+          delete row.briefing;
+          ({ error } = await supabaseClient.from(supabaseConfig.table).upsert(row, { onConflict: "id" }));
+        }
         if (error) { console.warn("Post opslaan mislukt:", error.message); return false; }
         return true;
       } catch (error) { console.warn(error); return false; }
@@ -2800,78 +2127,9 @@
       } catch (error) { alert("Online verwijderen is mislukt. Probeer opnieuw."); return false; }
     }
 
-    async function upsertRemoteIdea(documentItem) {
-      if (!remoteReady || !supabaseClient) return null;
-      const row = JSON.parse(JSON.stringify(ideaToRow(documentItem)));
-      const previous = pendingIdeaWrites.get(row.id) || Promise.resolve();
-      const request = previous.then(async () => {
-        try {
-          const { error } = await supabaseClient.from(supabaseConfig.table).upsert(row, { onConflict: "id" });
-          if (error) { console.warn("Idee synchroniseren mislukt:", error.message); return false; }
-          return true;
-        } catch (error) { console.warn(error); return false; }
-      });
-      pendingIdeaWrites.set(row.id, request);
-      try { return await request; }
-      finally { if (pendingIdeaWrites.get(row.id) === request) pendingIdeaWrites.delete(row.id); }
-    }
 
-    async function deleteRemoteIdea(id) {
-      if (!remoteReady || !supabaseClient) return null;
-      const { error } = await supabaseClient
-        .from(supabaseConfig.table)
-        .delete()
-        .eq("id", id);
 
-      if (error) {
-        console.warn("Idee verwijderen uit Supabase mislukt:", error.message);
-        return false;
-      }
-      deletedIdeaIds.delete(id);
-      saveDeletedIdeaIds();
-      return true;
-    }
 
-    function ideaToRow(documentItem) {
-      return {
-        id: documentItem.id,
-        title: documentItem.title || "Naamloos document",
-        date: (documentItem.createdAt || new Date().toISOString()).slice(0, 10),
-        time: "09:00",
-        type: ideaRowType,
-        media: "tekst",
-        attachment: {
-          kind: "idea_document_meta",
-          folder: documentItem.folder || "Algemeen",
-          tags: documentItem.tags || [],
-          sourceUrl: documentItem.sourceUrl || "",
-          images: documentItem.images || [],
-          order: documentItem.order ?? 0
-        },
-        status: "idea",
-        hook: "",
-        text: documentItem.content || "",
-        goal: "Zichtbaarheid",
-        updated_at: documentItem.updatedAt || new Date().toISOString()
-      };
-    }
-
-    function rowToIdeaDocument(row) {
-      const timestamp = row.updated_at || `${row.date || toDateInput(new Date())}T00:00:00.000Z`;
-      const metadata = row.attachment?.kind === "idea_document_meta" ? row.attachment : {};
-      return normalizeIdeaDocument({
-        id: row.id,
-        title: row.title || "Naamloos document",
-        content: row.text || "",
-        folder: metadata.folder || "Algemeen",
-        tags: metadata.tags || [],
-        sourceUrl: metadata.sourceUrl || "",
-        images: metadata.images || [],
-        order: Number.isFinite(metadata.order) ? metadata.order : 0,
-        createdAt: row.date ? `${row.date}T00:00:00.000Z` : timestamp,
-        updatedAt: timestamp
-      });
-    }
 
     function postToRow(post) {
       return {
@@ -2885,7 +2143,8 @@
         status: post.status,
         hook: post.notes || post.hook || "",
         text: post.text,
-        goal: post.goal,
+        goal: post.briefing?.goal || post.goal,
+        briefing: normalizeBriefing(post.briefing),
         updated_at: new Date().toISOString()
       };
     }
@@ -2902,7 +2161,8 @@
         status: row.status || "idea",
         notes: row.hook || "",
         text: row.text || "",
-        goal: row.goal || "Zichtbaarheid"
+        goal: row.goal || "Zichtbaarheid",
+        briefing: normalizeBriefing(row.briefing)
       };
     }
 
@@ -2910,6 +2170,7 @@
       if (view === "month") renderMonth();
       else renderWeek();
       renderStats();
+      if (boardPage.classList.contains("active")) renderBoard();
     }
 
     function renderStats() {
@@ -3039,7 +2300,7 @@
       const query = searchInput.value.trim().toLowerCase();
       return posts.filter(post => {
         const matchesFilter = filter === "all" || post.status === filter;
-        const haystack = [post.title, post.notes, post.hook, post.text, post.media].join(" ").toLowerCase();
+        const haystack = [post.title, post.notes, post.hook, post.text, post.media, briefingSearchText(post)].join(" ").toLowerCase();
         return matchesFilter && (!query || haystack.includes(query));
       });
     }
@@ -3058,6 +2319,7 @@
       document.getElementById("postStatus").value = post.status || "idea";
       document.getElementById("postText").value = post.text || "";
       document.getElementById("postNotes").value = post.notes || post.hook || "";
+      fillBriefingForm(post.briefing);
       document.getElementById("deleteBtn").style.visibility = editing ? "visible" : "hidden";
       updateScheduleSummary();
       drawer.classList.add("open");
@@ -3073,6 +2335,8 @@
       backdrop.classList.remove("open");
       drawer.setAttribute("aria-hidden", "true");
       form.reset();
+      editorNeeds = [];
+      renderNeedsEditor();
       currentAttachment = null;
       renderAttachmentPreview();
     }
@@ -3093,7 +2357,8 @@
         status: document.getElementById("postStatus").value,
         text: document.getElementById("postText").value.trim(),
         notes: document.getElementById("postNotes").value.trim(),
-        goal: existingPost?.goal || "Zichtbaarheid"
+        goal: existingPost?.goal || "Zichtbaarheid",
+        briefing: readBriefingForm()
       };
 
       savingPost = true;
@@ -3116,7 +2381,11 @@
       } finally {
         savingPost = false;
         setComposerBusy(false);
-        if (saved) { closeEditor(); render(); }
+        if (saved) {
+          closeEditor();
+          render();
+          if (briefingColumnMissing) document.getElementById("mediaStatus").textContent = "Opgeslagen · briefing alleen in deze browser (zie Planning-V1.md)";
+        }
       }
     }
 
@@ -3276,7 +2545,7 @@
     }
 
     function allMedia() {
-      return [...posts.map(post => post.attachment), ...ideaDocuments.flatMap(item => item.images || []), currentAttachment].filter(Boolean);
+      return [...posts.map(post => post.attachment), currentAttachment].filter(Boolean);
     }
 
     async function refreshMediaUrls(redraw = true) {
@@ -3284,8 +2553,6 @@
         await PlannerMedia.resolveAll(allMedia());
         if (redraw) {
           render();
-          const active = ideaDocuments.find(item => item.id === activeIdeaId);
-          if (active) renderIdeaImages(active);
           renderAttachmentPreview();
         }
       } catch (error) {
@@ -3294,7 +2561,7 @@
     }
 
     function downloadMediaBackup(remoteRows) {
-      const backup = { version: 1, createdAt: new Date().toISOString(), posts, ideaDocuments, ideaFolders, remoteRows };
+      const backup = { version: 1, createdAt: new Date().toISOString(), posts, remoteRows };
       const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -3315,13 +2582,6 @@
       let failed = 0;
       try {
         if (loadingRemote) await loadingRemote;
-        // A scheduled text edit is a real pending save. Do not blindly upsert an
-        // idle active idea: another device may have changed its images meanwhile.
-        const pendingIdea = ideaSaveTimer && ideaDocuments.find(item => item.id === activeIdeaId);
-        clearTimeout(ideaSaveTimer);
-        ideaSaveTimer = null;
-        if (pendingIdea) await upsertRemoteIdea(pendingIdea);
-        await Promise.all(pendingIdeaWrites.values());
         status.textContent = "Back-up voorbereiden…";
         const { data: rows, error } = await supabaseClient.from(supabaseConfig.table).select("*");
         if (error) throw new Error(`Back-up laden mislukt: ${error.message}`);
@@ -3352,17 +2612,6 @@
             await commitAttachment(post.id, migrated, postToRow(post));
             post.attachment = migrated;
             savePosts(true);
-          }),
-          ...ideaDocuments.filter(item => (item.images || []).some(PlannerMedia.legacy)).map(item => async () => {
-            const remote = remoteRows.get(item.id);
-            if (remote && !sameValue(remote.attachment?.images || [], item.images)) throw new Error("Ideefoto’s zijn elders gewijzigd. Herlaad en probeer opnieuw.");
-            const images = [];
-            for (const image of item.images) images.push(await PlannerMedia.migrate(image));
-            const next = { ...item, images };
-            const attachment = remote ? { ...remote.attachment, images } : ideaToRow(next).attachment;
-            await commitAttachment(item.id, attachment, ideaToRow(next));
-            item.images = images;
-            saveIdeaDocuments(true);
           })
         ];
         for (const task of tasks) {
@@ -3370,10 +2619,8 @@
           try { await task(); completed++; }
           catch (error) { failed++; console.warn("Bijlage behouden:", error.message); }
         }
-        const postsCached = savePosts(true);
-        const ideasCached = saveIdeaDocuments(true);
-        const cached = postsCached && ideasCached;
-        status.textContent = `${completed} posts/ideeën bijgewerkt` + (failed ? ` · ${failed} niet afgerond, opnieuw proberen` : " · gereed")
+        const cached = savePosts(true);
+        status.textContent = `${completed} posts bijgewerkt` + (failed ? ` · ${failed} niet afgerond, opnieuw proberen` : " · gereed")
           + (cached ? "" : " · browseropslag nog vol");
         if (!tasks.length) status.textContent = "Alle bijlagen gebruiken al de nieuwe opslag";
       } catch (error) {
@@ -3383,7 +2630,6 @@
         migrationBusy = false;
         document.querySelector(".app").inert = false;
         render();
-        renderIdeaDocuments({ preserveEditor: true });
         await refreshMediaUrls();
       }
     }
@@ -3398,6 +2644,263 @@
       }
       const date = parseLocalDate(dateValue);
       summary.textContent = `${date.getDate()} ${monthNames[date.getMonth()]} om ${timeValue || "--:--"}`;
+    }
+
+    // ---------- Planning (teambord met briefingkaarten) ----------
+    const boardColumns = [
+      { status: "idea", label: "Idee", hint: "Nog uitwerken" },
+      { status: "draft", label: "Concept", hint: "In voorbereiding" },
+      { status: "ready", label: "Klaar", hint: "Klaar om te plaatsen" },
+      { status: "posted", label: "Geplaatst", hint: "Laatste 30 dagen" }
+    ];
+    const defaultGoals = ["Zichtbaarheid", "Thought leadership", "Leads", "Werving", "Klantrelatie", "Kennisdeling"];
+    const needSuggestions = ["Posttekst", "Foto of beeld", "Video", "Review collega", "Akkoord klant", "Cijfers of bron"];
+
+    function normalizeBriefing(value) {
+      const briefing = value && typeof value === "object" ? value : {};
+      return {
+        goal: String(briefing.goal || "").trim(),
+        owner: String(briefing.owner || "").trim(),
+        audience: String(briefing.audience || "").trim(),
+        message: String(briefing.message || "").trim(),
+        deadline: /^\d{4}-\d{2}-\d{2}$/.test(briefing.deadline || "") ? briefing.deadline : "",
+        needs: Array.isArray(briefing.needs)
+          ? briefing.needs
+              .filter(item => item && String(item.text || "").trim())
+              .map(item => ({ id: item.id || crypto.randomUUID(), text: String(item.text).trim(), done: Boolean(item.done) }))
+          : []
+      };
+    }
+
+    function briefingSearchText(post) {
+      const briefing = normalizeBriefing(post.briefing);
+      return [briefing.goal, briefing.owner, briefing.audience, briefing.message, ...briefing.needs.map(item => item.text)].join(" ");
+    }
+
+    function fillBriefingForm(value) {
+      const briefing = normalizeBriefing(value);
+      briefGoal.value = briefing.goal;
+      briefOwner.value = briefing.owner;
+      briefAudience.value = briefing.audience;
+      briefMessage.value = briefing.message;
+      briefDeadline.value = briefing.deadline;
+      editorNeeds = briefing.needs.map(item => ({ ...item }));
+      newNeedInput.value = "";
+      renderBriefingOptions();
+      renderNeedsEditor();
+    }
+
+    function readBriefingForm() {
+      return normalizeBriefing({
+        goal: briefGoal.value,
+        owner: briefOwner.value,
+        audience: briefAudience.value,
+        message: briefMessage.value,
+        deadline: briefDeadline.value,
+        needs: editorNeeds
+      });
+    }
+
+    function uniqueValues(values) {
+      const seen = new Map();
+      values.map(value => String(value || "").trim()).filter(Boolean).forEach(value => {
+        const key = value.toLowerCase();
+        if (!seen.has(key)) seen.set(key, value);
+      });
+      return Array.from(seen.values()).sort((a, b) => a.localeCompare(b, "nl"));
+    }
+
+    function knownGoals() {
+      return uniqueValues([...defaultGoals, ...posts.map(post => post.briefing?.goal)]);
+    }
+
+    function knownOwners() {
+      return uniqueValues(posts.map(post => post.briefing?.owner));
+    }
+
+    function renderBriefingOptions() {
+      document.getElementById("briefGoalOptions").innerHTML = knownGoals().map(goal => `<option value="${escapeHtml(goal)}"></option>`).join("");
+      document.getElementById("briefOwnerOptions").innerHTML = knownOwners().map(owner => `<option value="${escapeHtml(owner)}"></option>`).join("");
+    }
+
+    function renderNeedsEditor() {
+      needsEditor.innerHTML = editorNeeds.map(item => `
+        <li class="${item.done ? "done" : ""}">
+          <input type="checkbox" data-need-check="${item.id}" ${item.done ? "checked" : ""} aria-label="Gereed: ${escapeHtml(item.text)}">
+          <span>${escapeHtml(item.text)}</span>
+          <button type="button" data-need-remove="${item.id}" title="Verwijderen" aria-label="Verwijder ${escapeHtml(item.text)}">×</button>
+        </li>`).join("");
+      const present = new Set(editorNeeds.map(item => item.text.toLowerCase()));
+      needsSuggestions.innerHTML = needSuggestions
+        .filter(text => !present.has(text.toLowerCase()))
+        .map(text => `<button type="button" data-need-suggestion="${escapeHtml(text)}">+ ${escapeHtml(text)}</button>`).join("");
+    }
+
+    function addEditorNeed(text) {
+      const value = String(text || "").trim();
+      if (!value) return;
+      editorNeeds.push({ id: crypto.randomUUID(), text: value, done: false });
+      renderNeedsEditor();
+    }
+
+    function initials(name) {
+      const parts = name.trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return "?";
+      return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+    }
+
+    function ownerColor(name) {
+      const colors = ["#0a66c2", "#16764f", "#a15d00", "#6772e5", "#b42318", "#0f766e", "#7c3aed", "#475569"];
+      let hash = 0;
+      for (const char of name.toLowerCase()) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+      return colors[hash % colors.length];
+    }
+
+    function formatShortDate(value) {
+      if (!value) return "";
+      const date = parseLocalDate(value);
+      return `${weekdays[(date.getDay() + 6) % 7].toLowerCase()} ${date.getDate()} ${monthNames[date.getMonth()].slice(0, 3)}`;
+    }
+
+    function daysUntil(value) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return Math.round((parseLocalDate(value) - today) / 86400000);
+    }
+
+    function deadlineState(post, briefing) {
+      if (!briefing.deadline || post.status === "ready" || post.status === "posted") return "";
+      const days = daysUntil(briefing.deadline);
+      if (days < 0) return "overdue";
+      if (days <= 2) return "soon";
+      return "";
+    }
+
+    function boardFilteredPosts() {
+      const query = boardSearch.value.trim().toLowerCase();
+      const owner = boardOwnerFilter.value;
+      const goal = boardGoalFilter.value;
+      const showAllPosted = boardShowAllPosted.checked;
+      return posts.filter(post => {
+        const briefing = normalizeBriefing(post.briefing);
+        if (owner === "__none__" ? briefing.owner : owner && briefing.owner.toLowerCase() !== owner.toLowerCase()) return false;
+        if (goal === "__none__" ? briefing.goal : goal && briefing.goal.toLowerCase() !== goal.toLowerCase()) return false;
+        if (post.status === "posted" && !showAllPosted && post.date && daysUntil(post.date) < -30) return false;
+        if (!query) return true;
+        return [post.title, post.text, post.notes, briefingSearchText(post)].join(" ").toLowerCase().includes(query);
+      });
+    }
+
+    function renderBoardFilters() {
+      const fill = (select, allLabel, noneLabel, values) => {
+        const current = select.value;
+        select.innerHTML = `<option value="">${allLabel}</option>` + values.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("")
+          + `<option value="__none__">${noneLabel}</option>`;
+        select.value = [...select.options].some(option => option.value === current) ? current : "";
+      };
+      fill(boardOwnerFilter, "Iedereen", "Zonder eigenaar", knownOwners());
+      fill(boardGoalFilter, "Alle doelen", "Zonder doel", uniqueValues(posts.map(post => post.briefing?.goal)));
+    }
+
+    function renderBoard() {
+      renderBoardFilters();
+      const visible = boardFilteredPosts();
+      const active = visible.filter(post => post.status !== "posted");
+      const withoutOwner = active.filter(post => !normalizeBriefing(post.briefing).owner).length;
+      const withoutGoal = active.filter(post => !normalizeBriefing(post.briefing).goal).length;
+      const overdue = active.filter(post => deadlineState(post, normalizeBriefing(post.briefing)) === "overdue").length;
+      const openNeeds = active.reduce((sum, post) => sum + normalizeBriefing(post.briefing).needs.filter(item => !item.done).length, 0);
+      const pill = (count, label, warn) => `<span class="summary-pill ${warn && count ? "warn" : ""}"><strong>${count}</strong> ${label}</span>`;
+      boardSummary.innerHTML = pill(active.length, "in de pijplijn")
+        + pill(openNeeds, openNeeds === 1 ? "open taak" : "open taken")
+        + pill(overdue, "deadline verlopen", true)
+        + pill(withoutOwner, "zonder eigenaar", true)
+        + pill(withoutGoal, "zonder doel", true);
+
+      boardRoot.innerHTML = boardColumns.map(column => {
+        const columnPosts = visible
+          .filter(post => (post.status || "idea") === column.status)
+          .sort((a, b) => column.status === "posted"
+            ? `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`)
+            : `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
+        const hint = column.status === "posted" && boardShowAllPosted.checked ? "Alle geplaatste posts" : column.hint;
+        return `
+          <section class="board-column" data-drop-status="${column.status}" aria-label="${column.label}">
+            <div class="board-column-head">
+              <div class="board-column-title"><span class="dot ${column.status}"></span>${column.label}</div>
+              <span class="board-column-count">${columnPosts.length}</span>
+            </div>
+            <div class="board-column-hint">${hint}</div>
+            ${columnPosts.map(renderBoardCard).join("") || `<div class="board-empty">Sleep een kaart hierheen</div>`}
+            ${column.status !== "posted" ? `<button type="button" class="board-add" data-board-add="${column.status}">+ Post toevoegen</button>` : ""}
+          </section>`;
+      }).join("");
+    }
+
+    function renderBoardCard(post) {
+      const briefing = normalizeBriefing(post.briefing);
+      const done = briefing.needs.filter(item => item.done).length;
+      const total = briefing.needs.length;
+      const openNeeds = briefing.needs.filter(item => !item.done);
+      const shownNeeds = [...openNeeds, ...briefing.needs.filter(item => item.done)].slice(0, 3);
+      const state = deadlineState(post, briefing);
+      const message = briefing.message
+        ? `<p class="board-message">${escapeHtml(briefing.message)}</p>`
+        : post.text ? `<p class="board-message from-text">${escapeHtml(post.text.slice(0, 160))}</p>` : "";
+      return `
+        <article class="board-card ${post.status}" data-board-post-id="${post.id}" draggable="true" tabindex="0">
+          <div class="board-card-top">
+            <span class="goal-badge ${briefing.goal ? "" : "missing"}" title="Doel">${escapeHtml(briefing.goal || "Doel ontbreekt")}</span>
+            <span class="board-date" title="Publicatiedatum">${escapeHtml(formatShortDate(post.date))}${post.time ? ` · ${escapeHtml(post.time)}` : ""}</span>
+          </div>
+          <h3>${escapeHtml(post.title || "Zonder titel")}</h3>
+          ${message}
+          ${total ? `
+            <div class="board-progress" title="Wat is er nodig">
+              <div class="board-progress-bar"><span style="width:${Math.round(done / total * 100)}%"></span></div>
+              <span>${done}/${total} klaar</span>
+            </div>
+            <ul class="board-needs">
+              ${shownNeeds.map(item => `
+                <li class="${item.done ? "done" : ""}"><label>
+                  <input type="checkbox" data-board-need="${item.id}" ${item.done ? "checked" : ""}>
+                  <span>${escapeHtml(item.text)}</span>
+                </label></li>`).join("")}
+            </ul>
+            ${total > shownNeeds.length ? `<div class="board-needs-more">+ ${total - shownNeeds.length} meer</div>` : ""}` : ""}
+          <div class="board-card-foot">
+            <span class="owner ${briefing.owner ? "" : "missing"}">
+              <span class="owner-avatar" style="${briefing.owner ? `background:${ownerColor(briefing.owner)}` : ""}">${escapeHtml(briefing.owner ? initials(briefing.owner) : "?")}</span>
+              ${escapeHtml(briefing.owner || "Nog geen eigenaar")}
+            </span>
+            ${briefing.deadline ? `<span class="deadline ${state}" title="Klaar voor review op">${state === "overdue" ? "Verlopen: " : "Review "}${escapeHtml(formatShortDate(briefing.deadline))}</span>` : ""}
+          </div>
+        </article>`;
+    }
+
+    async function updatePostFromBoard(id, change, failMessage) {
+      if (mediaBusy || savingPost || migrationBusy) return;
+      const index = posts.findIndex(item => item.id === id);
+      if (index < 0) return;
+      const previous = posts[index];
+      const next = change({ ...previous, briefing: normalizeBriefing(previous.briefing) });
+      if (!next) { renderBoard(); return; }
+      if (remoteReady && !await upsertRemotePost(next)) { alert(failMessage); renderBoard(); return; }
+      const current = posts.findIndex(item => item.id === id);
+      if (current >= 0) posts[current] = next;
+      if (!savePosts(remoteReady) && !remoteReady && current >= 0) posts[current] = previous;
+      render();
+    }
+
+    function moveBoardPost(id, status) {
+      updatePostFromBoard(id, post => post.status === status ? null : { ...post, status }, "Online verplaatsen is mislukt. Probeer opnieuw.");
+    }
+
+    function toggleBoardNeed(id, needId, done) {
+      updatePostFromBoard(id, post => ({
+        ...post,
+        briefing: { ...post.briefing, needs: post.briefing.needs.map(item => item.id === needId ? { ...item, done } : item) }
+      }), "Online opslaan is mislukt. Probeer opnieuw.");
     }
 
     function startOfWeek(date) {
