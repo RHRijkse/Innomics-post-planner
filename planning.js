@@ -275,6 +275,9 @@ window.Planning = (() => {
     root.addEventListener("dragend", () => { taskDragId = ""; root.querySelectorAll(".pl-lane.drop").forEach(el => el.classList.remove("drop")); });
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+    window.addEventListener("blur", onPointerUp);
+    root.addEventListener("lostpointercapture", () => { if (dragState) onPointerUp(); });
     window.addEventListener("resize", () => { if (visible && !openId) applyView(); });
     window.addEventListener("hashchange", () => {
       const id = deepLinkId();
@@ -614,11 +617,17 @@ window.Planning = (() => {
       const project = projects.find(p => p.id === node.dataset.node);
       dragState.originX = project.x; dragState.originY = project.y;
     }
+    // Geen tekstselectie tijdens slepen, en de muis vasthouden tot loslaten (ook buiten het venster).
+    event.preventDefault();
+    window.getSelection()?.removeAllRanges();
+    try { root.setPointerCapture(event.pointerId); dragState.pointerId = event.pointerId; } catch (error) { /* niet ondersteund */ }
     viewport.classList.add("grabbing");
   }
 
   function onPointerMove(event) {
     if (!dragState) return;
+    // Knop al losgelaten maar geen pointerup gezien: slepen stoppen.
+    if (event.buttons === 0) { onPointerUp(); return; }
     const dx = event.clientX - dragState.startX, dy = event.clientY - dragState.startY;
     if (!dragState.moved && Math.hypot(dx, dy) < 5) return;
     dragState.moved = true;
@@ -642,6 +651,7 @@ window.Planning = (() => {
     if (!dragState) return;
     const state = dragState;
     dragState = null;
+    if (state.pointerId !== undefined && root.hasPointerCapture?.(state.pointerId)) root.releasePointerCapture(state.pointerId);
     root.querySelector("[data-viewport]")?.classList.remove("grabbing");
     if (state.type === "pan") { if (state.moved) storeJson(viewKey, mapView); return; }
     const project = projects.find(p => p.id === state.id);
