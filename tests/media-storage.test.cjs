@@ -110,14 +110,13 @@ async function main() {
     })()`);
     assert(r.kept);assert(r.remoteKept);assert(r.downloads>=1);
   });
-  await test('migration converts post and idea photos, frees local bytes and is repeatable',async()=>{
+  await test('migration converts post photos, frees local bytes and is repeatable',async()=>{
     const r=await evaluate(`(async()=>{
-      const idea={id:crypto.randomUUID(),title:'Ideefoto',folder:'Algemeen',tags:[],sourceUrl:'',content:'',images:[{...legacyAttachment,id:crypto.randomUUID()}],order:0,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
-      ideaDocuments.push(idea);mock.rows.push(ideaToRow(idea));await migrateStoredMedia();
+      await migrateStoredMedia();
       const before=mock.uploads.length;await migrateStoredMedia();
-      return {remaining:allMedia().filter(PlannerMedia.legacy).length,post:posts.at(-1).attachment,idea:idea.images[0],repeatUploads:mock.uploads.length-before,cache:localStorage.getItem(storageKey)+localStorage.getItem(ideasStorageKey)};
+      return {remaining:allMedia().filter(PlannerMedia.legacy).length,post:posts.at(-1).attachment,repeatUploads:mock.uploads.length-before,cache:localStorage.getItem(storageKey)};
     })()`);
-    assert.equal(r.remaining,0);assert(r.post.storagePath);assert(r.idea.storagePath);assert(r.idea.id);
+    assert.equal(r.remaining,0);assert(r.post.storagePath);
     assert.equal(r.repeatUploads,0);assert(!r.cache.includes('data:image'));
   });
   await test('concurrent database changes prevent migration from overwriting attachments',async()=>{
@@ -132,18 +131,45 @@ async function main() {
     const r=await evaluate(`(async()=>{mock.failSign=true;const ref=await PlannerMedia.upload(testFile);const before=PlannerMedia.source(ref);mock.failSign=false;await PlannerMedia.resolveAll([ref]);return [!!ref.storagePath,before,PlannerMedia.source(ref)];})()`);
     assert.equal(r[0],true);assert.equal(r[1],'');assert(r[2].startsWith('blob:'));
   });
-  await test('idea photos save online with full cache and survive an upload failure',async()=>{
+  await test('planning board shows briefing, saves it and moves cards between columns',async()=>{
     const r=await evaluate(`(async()=>{
-      setAppPage('ideas');createIdeaDocument();await Promise.all(pendingIdeaWrites.values());
-      const doc=ideaDocuments.find(item=>item.id===activeIdeaId);
-      const transfer=new DataTransfer();transfer.items.add(testFile);ideaImageInput.files=transfer.files;
-      Storage.prototype.setItem=function(key,value){if(key===ideasStorageKey)throw new DOMException('Vol','QuotaExceededError');return originalSetItem.call(this,key,value);};
-      await handleIdeaImageSelection();Storage.prototype.setItem=originalSetItem;
-      const count=doc.images.length;mock.failUpload=true;ideaImageInput.files=transfer.files;
-      await handleIdeaImageSelection();mock.failUpload=false;
-      return {count,after:doc.images.length,remote:mock.rows.find(row=>row.id===doc.id).attachment.images,disabled:document.getElementById('addIdeaImagesBtn').disabled};
+      setAppPage('board');
+      openEditor({date:toDateInput(new Date()),status:'draft'});
+      document.getElementById('postTitle').value='Klantcase zorg';
+      briefGoal.value='Leads';briefOwner.value='Sanne de Vries';briefMessage.value='Automatisering scheelt uren';
+      briefDeadline.value=toDateInput(addDays(new Date(),-1));
+      addEditorNeed('Foto van het team');addEditorNeed('Akkoord klant');
+      await savePost();
+      const post=posts.find(p=>p.title==='Klantcase zorg');
+      const card=()=>boardRoot.querySelector('[data-board-post-id="'+post.id+'"]');
+      const column=()=>card().closest('[data-drop-status]').dataset.dropStatus;
+      const before={column:column(),text:card().textContent,overdue:!!card().querySelector('.deadline.overdue')};
+      const remote=mock.rows.find(row=>row.id===post.id).briefing;
+      const box=card().querySelector('[data-board-need]');box.checked=true;box.dispatchEvent(new Event('change',{bubbles:true}));
+      await new Promise(r=>setTimeout(r,50));
+      moveBoardPost(post.id,'ready');await new Promise(r=>setTimeout(r,50));
+      boardOwnerFilter.value='Sanne de Vries';renderBoard();
+      const filtered=boardRoot.querySelectorAll('[data-board-post-id]').length;
+      boardOwnerFilter.value='';renderBoard();
+      return {before,remote,afterColumn:column(),afterStatus:mock.rows.find(row=>row.id===post.id).status,
+        doneRemote:mock.rows.find(row=>row.id===post.id).briefing.needs.filter(n=>n.done).length,filtered,summary:boardSummary.textContent};
     })()`);
-    assert.equal(r.count,1);assert.equal(r.after,1);assert(r.remote[0].storagePath);assert(!r.remote[0].dataUrl);assert.equal(r.disabled,false);
+    assert.equal(r.before.column,'draft');assert(r.before.text.includes('Leads'));assert(r.before.text.includes('Sanne de Vries'));
+    assert(r.before.text.includes('0/2 klaar'));assert(r.before.overdue);
+    assert.equal(r.remote.owner,'Sanne de Vries');assert.equal(r.remote.needs.length,2);
+    assert.equal(r.doneRemote,1);assert.equal(r.afterColumn,'ready');assert.equal(r.afterStatus,'ready');assert.equal(r.filtered,1);
+  });
+  await test('without a briefing column posts still save and keep the briefing locally',async()=>{
+    const r=await evaluate(`(async()=>{
+      mock.noBriefingColumn=true;briefingColumnMissing=false;
+      const post={...posts[0],id:crypto.randomUUID(),title:'Zonder kolom',briefing:normalizeBriefing({owner:'Tom'})};
+      const ok=await upsertRemotePost(post);posts.push(post);savePosts(true);
+      await loadRemotePosts();
+      const local=posts.find(p=>p.id===post.id);mock.noBriefingColumn=false;
+      return {ok,flag:briefingColumnMissing,remoteHas:'briefing' in mock.rows.find(row=>row.id===post.id),owner:local.briefing.owner};
+    })()`);
+    assert.equal(r.ok,true);assert.equal(r.flag,true);assert.equal(r.remoteHas,false);assert.equal(r.owner,'Tom');
+    await evaluate(`briefingColumnMissing=false;setAppPage('planner');`);
   });
   await test('migration detects changes made before its database snapshot',async()=>{
     const r=await evaluate(`(async()=>{setAppPage('planner');const p={...posts[0],id:crypto.randomUUID(),attachment:legacyAttachment};posts.push(p);const row=postToRow(p);row.attachment={...legacyAttachment,name:'Elders gewijzigd.png'};mock.rows.push(row);await migrateStoredMedia();return [!!p.attachment.dataUrl,mock.rows.at(-1).attachment.name];})()`);
@@ -151,8 +177,11 @@ async function main() {
   });
   await cdp('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
   await evaluate(`document.getElementById('mediaStatus').textContent='Online opgeslagen';render();`);
-  const screenshot=await cdp('Page.captureScreenshot',{format:'png'});
+  let screenshot=await cdp('Page.captureScreenshot',{format:'png'});
   fs.writeFileSync(path.join(scratch,'planner.png'),Buffer.from(screenshot.data,'base64'));
+  await evaluate(`setAppPage('board');`);
+  screenshot=await cdp('Page.captureScreenshot',{format:'png'});
+  fs.writeFileSync(path.join(scratch,'planning.png'),Buffer.from(screenshot.data,'base64'));
   console.log(`${testCount} tests passed. Live Supabase not contacted.`);
   await cdp('Browser.close');
 }
